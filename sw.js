@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drilling-calc-api-v3';
+const CACHE_NAME = 'drilling-calc-api-v4';
 const ASSETS = [
   './',
   './index.html',
