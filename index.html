@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DrillCalc API" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Drilling Calculator (API)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --ok: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 56px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--card-border); padding: 12px 14px 8px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+    h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .badge { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .menu-btn { background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 9px; width: 34px; height: 34px; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .menu-btn:focus { border-color: var(--accent); outline: none; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; background: var(--card); color: var(--muted); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #061322; border-color: var(--accent); }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .install-banner { background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(245, 158, 11, 0.12)); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #e2e8f0; }
+    .install-btn { background: var(--accent); color: #061322; border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .formula-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .formula-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .formula-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .formula-unit { background: rgba(245, 158, 11, 0.15); color: var(--accent-2); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+    .formula-expr { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; direction: ltr; unicode-bidi: isolate; text-align: start; }
+    .inputs-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .inputs-grid { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid #475569; border-radius: 10px; padding: 11px 12px; font-size: 16px; outline: none; }
+    .field input:focus { border-color: var(--accent); }
+    .result-box { margin-top: 12px; background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .result-label { font-size: 12px; color: var(--muted); }
+    .result-value { font-size: 20px; font-weight: 800; color: var(--ok); direction: ltr; unicode-bidi: isolate; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button.btn-sm { background: #0f172a; color: var(--text); border: 1px solid #475569; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.btn-sm.save { border-color: var(--accent); color: var(--accent); }
+    button.btn-sm.guide { border-color: var(--accent-2); color: var(--accent-2); }
+    .history-item { background: var(--surface); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+    .history-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+    .history-meta { color: var(--muted); font-size: 12px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px 12px; font-size: 14px; }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(3px); justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel { width: 82%; max-width: 320px; height: 100%; background: var(--surface); border-inline-start: 1px solid var(--card-border); display: flex; flex-direction: column; padding: 16px; gap: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); }
+    .drawer-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .drawer-close { background: var(--bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; width: 32px; height: 32px; font-size: 15px; cursor: pointer; }
+    .drawer-subtitle { font-size: 12px; color: var(--muted); margin: 0; }
+    .lang-list { display: flex; flex-direction: column; gap: 8px; }
+    .lang-btn { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .lang-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent); }
+    .lang-code { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+
+    .drawer-divider { height: 1px; background: var(--card-border); margin: 2px 0; }
+    .drawer-action-btn { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--accent); border-radius: 12px; padding: 11px 14px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: start; }
+    .drawer-action-btn:hover { background: rgba(56, 189, 248, 0.14); }
+    .report-btn { width: 100%; background: var(--accent); color: #061322; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .report-btn:active { opacity: 0.9; }
+    .report-count { background: rgba(6, 19, 34, 0.16); color: #061322; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+
+    .wp-backdrop { display: none; position: fixed; inset: 0; z-index: 65; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
+    @media (min-width: 720px) { .wp-backdrop { align-items: center; padding: 14px; } }
+    .wp-backdrop.open { display: flex; }
+    .wp-sheet { width: 100%; max-width: 980px; max-height: 94vh; background: var(--surface); border: 1px solid var(--card-border); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65); }
+    @media (min-width: 720px) { .wp-sheet { border-radius: 16px; } }
+    .wp-head { padding: 13px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wp-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .wp-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .wp-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .wp-section { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .wp-sec-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .wp-sec-title { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.35px; color: var(--accent-2); }
+    .wp-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--card-border); border-radius: 10px; }
+    .wp-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 660px; }
+    .wp-table th { background: rgba(15, 23, 42, 0.85); color: var(--muted); font-size: 11px; font-weight: 700; padding: 8px 6px; border-bottom: 1px solid var(--card-border); text-align: start; white-space: nowrap; }
+    .wp-table td { padding: 6px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); vertical-align: middle; }
+    .wp-table tr:last-child td { border-bottom: none; }
+    .wp-cell-inp { width: 100%; min-width: 72px; background: var(--bg); color: var(--text); border: 1px solid #334155; border-radius: 7px; padding: 6px 7px; font-size: 12.5px; direction: ltr; }
+    .wp-cell-inp:focus { border-color: var(--accent); outline: none; }
+    .wp-calc-val { font-weight: 700; color: var(--ok); white-space: nowrap; direction: ltr; unicode-bidi: isolate; font-size: 12px; }
+    .wp-del-btn { background: transparent; color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .wp-add-btn { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .wp-grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 820px) { .wp-grid-2 { grid-template-columns: 1.15fr 0.85fr; } }
+    .wp-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+    .wp-kpi { background: var(--bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 10px; }
+    .wp-kpi span { display: block; font-size: 11px; color: var(--muted); }
+    .wp-kpi strong { display: block; margin-top: 2px; font-size: 14px; font-weight: 800; color: var(--accent); direction: ltr; unicode-bidi: isolate; }
+    .wp-canvas-box { background: #070d19; border: 1px solid var(--card-border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .wp-canvas-box canvas { width: 100%; height: 290px; display: block; border-radius: 6px; }
+    .wp-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+    .wp-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .wp-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+    .wp-foot { padding: 11px 16px; background: var(--card); border-top: 1px solid var(--card-border); display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+    #printReportRoot { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 12mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      header, main, .drawer-backdrop, .guide-backdrop, .wp-backdrop { display: none !important; }
+      #printReportRoot {
+        display: block !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #0f172a;
+        background: #ffffff;
+      }
+      .rpt-header { border: 1.5px solid #0f172a; padding: 12px 14px; margin-bottom: 14px; }
+      .rpt-header-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 8px; }
+      .rpt-title { font-size: 16px; font-weight: 800; margin: 0; text-transform: uppercase; letter-spacing: 0.4px; }
+      .rpt-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+      .rpt-badge { font-size: 10px; font-weight: 700; border: 1px solid #0f172a; padding: 2px 7px; }
+      .rpt-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; }
+      .rpt-meta-cell span { display: block; color: #64748b; font-size: 9.5px; text-transform: uppercase; }
+      .rpt-meta-cell strong { font-size: 11px; color: #0f172a; }
+      .rpt-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .rpt-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: start; border: 1px solid #94a3b8; padding: 7px 8px; font-size: 10px; text-transform: uppercase; }
+      .rpt-table td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
+      .rpt-table tr:nth-child(even) td { background: #f8fafc; }
+      .rpt-num { width: 28px; text-align: center; font-weight: 700; }
+      .rpt-res { font-weight: 800; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+      .rpt-formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: #334155; direction: ltr; unicode-bidi: isolate; }
+      .rpt-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+    }
+
+    .drawer-note { margin-top: auto; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .guide-backdrop { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(4px); align-items: flex-end; justify-content: center; }
+    @media (min-width: 600px) { .guide-backdrop { align-items: center; padding: 16px; } }
+    .guide-backdrop.open { display: flex; }
+    .guide-sheet { width: 100%; max-width: 680px; max-height: 90vh; background: var(--surface); border: 1px solid var(--card-border); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+    @media (min-width: 600px) { .guide-sheet { border-radius: 16px; } }
+    .guide-head { padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .guide-title { margin: 0; font-size: 17px; font-weight: 800; }
+    .guide-sub { margin-top: 4px; font-size: 12px; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: isolate; text-align: start; }
+    .guide-close { background: var(--bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 8px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .guide-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .guide-block { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px 14px; }
+    .guide-block h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--accent-2); }
+    .guide-block p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); white-space: pre-line; }
+    .guide-foot { padding: 12px 16px; background: var(--card); border-top: 1px solid var(--card-border); display: flex; gap: 10px; }
+    .guide-apply { flex: 1; background: var(--accent); color: #061322; border: none; border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .guide-done { background: var(--bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <img src="./icon-192.png" alt="App Icon" />
+        <h1 id="appTitleText">Drilling Calculator</h1>
+      </div>
+      <div class="header-actions">
+        <span class="badge">API App ver1.0</span>
+        <button type="button" class="menu-btn" id="openLangDrawerBtn" aria-label="Language menu">☰</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
+  <main id="content"></main>
+
+  <div class="drawer-backdrop" id="langDrawer" aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawerTitle">Язык / Language</h2>
+        <button type="button" class="drawer-close" id="closeLangDrawerBtn" aria-label="Close">✕</button>
+      </div>
+      <p class="drawer-subtitle" id="drawerSubtitle">Выберите язык интерфейса:</p>
+      <div class="lang-list">
+        <button type="button" class="lang-btn" data-lang="en">
+          <span>English</span>
+          <span class="lang-code">EN</span>
+        </button>
+        <button type="button" class="lang-btn" data-lang="ru">
+          <span>Русский</span>
+          <span class="lang-code">RU</span>
+        </button>
+        <button type="button" class="lang-btn" data-lang="ar">
+          <span>العربية</span>
+          <span class="lang-code">AR</span>
+        </button>
+      </div>
+      <div class="drawer-divider"></div>
+      <button type="button" class="drawer-action-btn" id="openWellPlanningBtn">
+        <span id="wellPlanningBtnText">Well planning</span>
+        <span>📐</span>
+      </button>
+      <button type="button" class="report-btn" id="generateReportBtn">
+        <span id="generateReportText">Generate Report</span>
+        <span class="report-count" id="reportSavedCount">0</span>
+      </button>
+      <div class="drawer-note" id="drawerNote">
+        Формулы и единицы измерения API остаются неизменными при любом выборе языка.
+      </div>
+    </aside>
+  </div>
+
+  <div class="guide-backdrop" id="guideModal" aria-hidden="true">
+    <div class="guide-sheet">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideTitle"></h2>
+          <div class="guide-sub" id="guideFormula"></div>
+        </div>
+        <button type="button" class="guide-close" id="guideCloseBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="guide-body">
+        <div class="guide-block">
+          <h3 id="guideDefHeading">Определение и зачем нужно</h3>
+          <p id="guideDef"></p>
+        </div>
+        <div class="guide-block">
+          <h3 id="guideExHeading">Пример расчёта</h3>
+          <p id="guideEx"></p>
+        </div>
+      </div>
+      <div class="guide-foot">
+        <button type="button" class="guide-apply" id="guideApplyBtn">Подставить пример</button>
+        <button type="button" class="guide-done" id="guideDoneBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wp-backdrop" id="wellPlanningModal" aria-hidden="true">
+    <div class="wp-sheet" role="dialog" aria-modal="true" aria-labelledby="wpTitleText">
+      <div class="wp-head">
+        <div>
+          <h2 class="wp-title" id="wpTitleText">Well planning</h2>
+          <div class="wp-sub" id="wpSubtitleText"></div>
+        </div>
+        <button type="button" class="guide-close" id="closeWellPlanningBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="wp-body">
+        <div class="wp-section">
+          <div class="wp-sec-head">
+            <h3 class="wp-sec-title" id="wpTrajHeading"></h3>
+            <button type="button" class="wp-add-btn" id="wpAddStationBtn">+ <span id="wpAddStationLabel"></span></button>
+          </div>
+          <div class="wp-table-wrap">
+            <table class="wp-table">
+              <thead>
+                <tr>
+                  <th id="wpThInterval"></th>
+                  <th id="wpThMd"></th>
+                  <th id="wpThInc"></th>
+                  <th id="wpThAzm"></th>
+                  <th id="wpThTvd"></th>
+                  <th id="wpThDisp"></th>
+                  <th id="wpThDls"></th>
+                  <th id="wpThAct"></th>
+                </tr>
+              </thead>
+              <tbody id="wpStationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="wp-grid-2">
+          <div class="wp-section">
+            <div class="wp-sec-head">
+              <h3 class="wp-sec-title" id="wpPlotHeading"></h3>
+            </div>
+            <div class="wp-canvas-box">
+              <canvas id="wpTrajCanvas" width="640" height="320"></canvas>
+              <div class="wp-legend" id="wpFormationsLegend"></div>
+            </div>
+            <div class="wp-table-wrap">
+              <table class="wp-table" style="min-width: 440px;">
+                <thead>
+                  <tr>
+                    <th id="wpThLayerName"></th>
+                    <th id="wpThLayerTop"></th>
+                    <th id="wpThLayerBot"></th>
+                    <th id="wpThLayerColor"></th>
+                    <th id="wpThLayerAct"></th>
+                  </tr>
+                </thead>
+                <tbody id="wpFormationsBody"></tbody>
+              </table>
+            </div>
+            <div>
+              <button type="button" class="wp-add-btn" id="wpAddLayerBtn">+ <span id="wpAddLayerLabel"></span></button>
+            </div>
+          </div>
+
+          <div class="wp-section">
+            <div class="wp-sec-head">
+              <h3 class="wp-sec-title" id="wpPipeHeading"></h3>
+              <button type="button" class="wp-add-btn" id="wpAddPipeBtn">+ <span id="wpAddPipeLabel"></span></button>
+            </div>
+            <div class="wp-table-wrap">
+              <table class="wp-table" style="min-width: 460px;">
+                <thead>
+                  <tr>
+                    <th id="wpThPipeSize"></th>
+                    <th id="wpThPipeLen"></th>
+                    <th id="wpThPipeCap"></th>
+                    <th id="wpThPipeVol"></th>
+                    <th id="wpThPipeAct"></th>
+                  </tr>
+                </thead>
+                <tbody id="wpPipesBody"></tbody>
+              </table>
+            </div>
+            <div class="wp-kpi-row" id="wpKpiGrid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-foot">
+        <button type="button" class="guide-apply" id="wpSaveToHistoryBtn"></button>
+        <button type="button" class="guide-done" id="wpCloseBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <section id="printReportRoot" aria-hidden="true"></section>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      render();
+    });
+
+    const UI_TEXT = {
+      ru: {
+        appTitle: 'Drilling Calculator',
+        pageTitle: 'Drilling Calculator (API)',
+        drawerTitle: 'Выбор языка',
+        drawerSubtitle: 'Выберите язык интерфейса и описаний:',
+        drawerNote: 'Формулы и единицы измерения API не меняются при смене языка.',
+        installText: 'Установи <b>Drilling Calculator</b> на экран телефона как приложение',
+        installBtn: 'Установить',
+        resultLabel: 'Результат',
+        saveBtn: 'Сохранить',
+        savedBtn: 'Сохранено ✓',
+        resetBtn: 'Очистить',
+        guideBtn: 'Определение и пример',
+        guideDefHeading: 'Определение и зачем нужно',
+        guideExHeading: 'Пример расчёта',
+        applyBtn: 'Подставить пример',
+        closeBtn: 'Закрыть',
+        clearHistory: 'Очистить историю',
+        emptyHistory: 'Пока нет сохраненных расчетов. Нажми «Сохранить» на любой формуле.',
+        wellPlanningBtn: 'Well planning',
+        wpSubtitle: 'Сетка траектории (Minimum Curvature), пласты по TVD и объём колонны буровых труб',
+        wpTrajHeading: 'Сетка траектории направленного бурения',
+        wpAddStationLabel: 'Интервал / точка',
+        wpThInterval: 'Интервал',
+        wpThMd: 'Глубина MD (ft)',
+        wpThInc: 'Наклон Inc (°)',
+        wpThAzm: 'Азимут Azm (°)',
+        wpThTvd: 'TVD (ft)',
+        wpThDisp: 'Смещение VS (ft)',
+        wpThDls: 'DLS (°/100ft)',
+        wpThAct: '',
+        wpPlotHeading: 'Графика траектории и пластов по TVD',
+        wpAddLayerLabel: 'Пласт',
+        wpThLayerName: 'Пласт',
+        wpThLayerTop: 'Кровля TVD',
+        wpThLayerBot: 'Подошва TVD',
+        wpThLayerColor: 'Цвет',
+        wpThLayerAct: '',
+        wpPipeHeading: 'Колонна буровых труб (объём)',
+        wpAddPipeLabel: 'Секция труб',
+        wpThPipeSize: 'Типоразмер трубы',
+        wpThPipeLen: 'Длина (ft)',
+        wpThPipeCap: 'Вм-сть (bbl/ft)',
+        wpThPipeVol: 'Объём (bbl)',
+        wpThPipeAct: '',
+        wpKpiTvd: 'Конечный TVD',
+        wpKpiDisp: 'Гориз. смещение',
+        wpKpiMaxDls: 'Макс. DLS',
+        wpKpiPipeVol: 'Объём колонны',
+        wpSaveHistoryBtn: 'Сохранить в историю',
+        wpSavedHistoryToast: 'Сохранено в историю ✓',
+        generateReportBtn: 'Generate Report (PDF)',
+        reportEmptyAlert: 'Нет сохранённых расчётов. Сначала нажмите «Сохранить» в нужных формулах.',
+        reportHeaderTitle: 'ТЕХНИЧЕСКИЙ ОТЧЁТ ПО БУРОВЫМ РАСЧЁТАМ',
+        reportHeaderSub: 'Drilling Engineering Calculations • API Standard Reference',
+        reportDateLabel: 'Дата и время',
+        reportCountLabel: 'Всего расчётов',
+        reportLangLabel: 'Язык отчёта',
+        reportColNum: '№',
+        reportColParam: 'Параметр / Формула',
+        reportColInputs: 'Исходные данные',
+        reportColResult: 'Результат',
+        reportColTime: 'Время',
+        reportFooterNote: 'Сформировано автоматически в Drilling Calculator (API ver1.0)',
+        categories: {
+          hydrostatics: 'Hydrostatics & MW',
+          well_control: 'Well Control',
+          hydraulics: 'Hydraulics & ECD',
+          pump_strokes: 'Pump & Strokes',
+          volumes_slugs: 'Volumes & Slugs',
+          offshore_dir: 'Offshore & Dir',
+          history: 'History'
+        }
+      },
+      en: {
+        appTitle: 'Drilling Calculator',
+        pageTitle: 'Drilling Calculator (API)',
+        drawerTitle: 'Language',
+        drawerSubtitle: 'Choose interface and description language:',
+        drawerNote: 'All API formulas and units stay unchanged regardless of language.',
+        installText: 'Install <b>Drilling Calculator</b> to your home screen as an app',
+        installBtn: 'Install',
+        resultLabel: 'Result',
+        saveBtn: 'Save',
+        savedBtn: 'Saved ✓',
+        resetBtn: 'Clear',
+        guideBtn: 'Definition & Example',
+        guideDefHeading: 'Definition & Purpose',
+        guideExHeading: 'Calculation Example',
+        applyBtn: 'Apply Example',
+        closeBtn: 'Close',
+        clearHistory: 'Clear History',
+        emptyHistory: 'No saved calculations yet. Tap "Save" on any formula.',
+        wellPlanningBtn: 'Well planning',
+        wpSubtitle: 'Directional trajectory grid (Minimum Curvature), formation layers by TVD & drill string volume',
+        wpTrajHeading: 'Directional Drilling Trajectory Grid',
+        wpAddStationLabel: 'Interval / Station',
+        wpThInterval: 'Interval',
+        wpThMd: 'Depth MD (ft)',
+        wpThInc: 'Inclination (°)',
+        wpThAzm: 'Azimuth (°)',
+        wpThTvd: 'TVD (ft)',
+        wpThDisp: 'Displacement (ft)',
+        wpThDls: 'DLS (°/100ft)',
+        wpThAct: '',
+        wpPlotHeading: 'Trajectory & Formation Layers Plot (TVD)',
+        wpAddLayerLabel: 'Formation',
+        wpThLayerName: 'Formation',
+        wpThLayerTop: 'Top TVD',
+        wpThLayerBot: 'Base TVD',
+        wpThLayerColor: 'Color',
+        wpThLayerAct: '',
+        wpPipeHeading: 'Drill Pipe String Volume',
+        wpAddPipeLabel: 'Pipe Section',
+        wpThPipeSize: 'Pipe Size',
+        wpThPipeLen: 'Length (ft)',
+        wpThPipeCap: 'Cap (bbl/ft)',
+        wpThPipeVol: 'Volume (bbl)',
+        wpThPipeAct: '',
+        wpKpiTvd: 'Final TVD',
+        wpKpiDisp: 'Horiz. Disp.',
+        wpKpiMaxDls: 'Max DLS',
+        wpKpiPipeVol: 'String Volume',
+        wpSaveHistoryBtn: 'Save to History',
+        wpSavedHistoryToast: 'Saved to History ✓',
+        generateReportBtn: 'Generate Report (PDF)',
+        reportEmptyAlert: 'No saved calculations yet. Tap "Save" on calculations first.',
+        reportHeaderTitle: 'DRILLING CALCULATIONS TECHNICAL REPORT',
+        reportHeaderSub: 'Drilling Engineering Calculations • API Standard Reference',
+        reportDateLabel: 'Date & Time',
+        reportCountLabel: 'Total Items',
+        reportLangLabel: 'Report Language',
+        reportColNum: '#',
+        reportColParam: 'Parameter / Formula',
+        reportColInputs: 'Input Data',
+        reportColResult: 'Result',
+        reportColTime: 'Time',
+        reportFooterNote: 'Generated automatically by Drilling Calculator (API ver1.0)',
+        categories: {
+          hydrostatics: 'Hydrostatics & MW',
+          well_control: 'Well Control',
+          hydraulics: 'Hydraulics & ECD',
+          pump_strokes: 'Pump & Strokes',
+          volumes_slugs: 'Volumes & Slugs',
+          offshore_dir: 'Offshore & Dir',
+          history: 'History'
+        }
+      },
+      ar: {
+        appTitle: 'Drilling Calculator',
+        pageTitle: 'Drilling Calculator (API)',
+        drawerTitle: 'اللغة',
+        drawerSubtitle: 'اختر لغة الواجهة والشروح:',
+        drawerNote: 'تبقى جميع صيغ الحفر ووحدات API كما هي دون تغيير عند تبديل اللغة.',
+        installText: 'ثبّت <b>Drilling Calculator</b> على الشاشة الرئيسية كتطبيق',
+        installBtn: 'تثبيت',
+        resultLabel: 'النتيجة',
+        saveBtn: 'حفظ',
+        savedBtn: 'تم الحفظ ✓',
+        resetBtn: 'مسح',
+        guideBtn: 'التعريف والمثال',
+        guideDefHeading: 'التعريف والأهمية',
+        guideExHeading: 'مثال حسابي',
+        applyBtn: 'إدراج المثال',
+        closeBtn: 'إغلاق',
+        clearHistory: 'مسح السجل',
+        emptyHistory: 'لا توجد حسابات محفوظة بعد. اضغط «حفظ» في أي معادلة.',
+        wellPlanningBtn: 'Well planning',
+        wpSubtitle: 'شبكة مسار الحفر الموجه وطبقات التكوين حسب TVD وحجم سلسلة أنابيب الحفر',
+        wpTrajHeading: 'شبكة مسار الحفر الموجه',
+        wpAddStationLabel: 'فترة / محطة',
+        wpThInterval: 'الفترة',
+        wpThMd: 'العمق MD (ft)',
+        wpThInc: 'الميل (°)',
+        wpThAzm: 'السمت (°)',
+        wpThTvd: 'TVD (ft)',
+        wpThDisp: 'الإزاحة (ft)',
+        wpThDls: 'DLS (°/100ft)',
+        wpThAct: '',
+        wpPlotHeading: 'رسم المسار وطبقات التكوين (TVD)',
+        wpAddLayerLabel: 'طبقة',
+        wpThLayerName: 'الطبقة',
+        wpThLayerTop: 'أعلى TVD',
+        wpThLayerBot: 'أسفل TVD',
+        wpThLayerColor: 'اللون',
+        wpThLayerAct: '',
+        wpPipeHeading: 'حجم سلسلة أنابيب الحفر',
+        wpAddPipeLabel: 'مقطع أنابيب',
+        wpThPipeSize: 'مقاس الأنبوب',
+        wpThPipeLen: 'الطول (ft)',
+        wpThPipeCap: 'السعة (bbl/ft)',
+        wpThPipeVol: 'الحجم (bbl)',
+        wpThPipeAct: '',
+        wpKpiTvd: 'TVD النهائي',
+        wpKpiDisp: 'الإزاحة الأفقية',
+        wpKpiMaxDls: 'أقصى DLS',
+        wpKpiPipeVol: 'حجم السلسلة',
+        wpSaveHistoryBtn: 'حفظ في السجل',
+        wpSavedHistoryToast: 'تم الحفظ في السجل ✓',
+        generateReportBtn: 'Generate Report (PDF)',
+        reportEmptyAlert: 'لا توجد حسابات محفوظة بعد. اضغط «حفظ» أولاً.',
+        reportHeaderTitle: 'التقرير الفني لحسابات الحفر',
+        reportHeaderSub: 'Drilling Engineering Calculations • API Standard Reference',
+        reportDateLabel: 'التاريخ والوقت',
+        reportCountLabel: 'عدد الحسابات',
+        reportLangLabel: 'لغة التقرير',
+        reportColNum: '#',
+        reportColParam: 'المعامل / الصيغة',
+        reportColInputs: 'البيانات المدخلة',
+        reportColResult: 'النتيجة',
+        reportColTime: 'الوقت',
+        reportFooterNote: 'تم الإنشاء تلقائياً بواسطة Drilling Calculator (API ver1.0)',
+        categories: {
+          hydrostatics: 'Hydrostatics & MW',
+          well_control: 'Well Control',
+          hydraulics: 'Hydraulics & ECD',
+          pump_strokes: 'Pump & Strokes',
+          volumes_slugs: 'Volumes & Slugs',
+          offshore_dir: 'Offshore & Dir',
+          history: 'History'
+        }
+      }
+    };
+
+    const FORMULA_LOCALIZATION = {
+      hyd_press: {
+        title: { ru: 'Hydrostatic Pressure', en: 'Hydrostatic Pressure', ar: 'Hydrostatic Pressure' },
+        inputs: {
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Гидростатическое давление (Hydrostatic Pressure) — давление столба неподвижного бурового раствора на заданной вертикальной глубине (TVD).',
+          en: 'Hydrostatic Pressure is the pressure exerted by a static column of drilling fluid at a given True Vertical Depth (TVD).',
+          ar: 'الضغط الهيدروستاتيكي هو الضغط الناتج عن عمود سائل الحفر الساكن عند العمق الرأسي الحقيقي (TVD).'
+        },
+        example: {
+          ru: 'Дано: MW = 10.5 ppg, TVD = 10,000 ft.\nРасчёт: 10.5 × 0.052 × 10,000 = 5,460 psi.',
+          en: 'Given: MW = 10.5 ppg, TVD = 10,000 ft.\nCalculation: 10.5 × 0.052 × 10,000 = 5,460 psi.',
+          ar: 'المعطيات: MW = 10.5 ppg، TVD = 10,000 ft.\nالحساب: 10.5 × 0.052 × 10,000 = 5,460 psi.'
+        }
+      },
+      grad: {
+        title: { ru: 'Pressure Gradient', en: 'Pressure Gradient', ar: 'Pressure Gradient' },
+        inputs: { mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' } },
+        def: {
+          ru: 'Градиент давления (Pressure Gradient) — прирост гидростатического давления на каждый фут вертикальной глубины (psi/ft).',
+          en: 'Pressure Gradient is the increase in hydrostatic pressure per foot of true vertical depth (psi/ft).',
+          ar: 'تدرج الضغط هو الزيادة في الضغط الهيدروستاتيكي لكل قدم من العمق الرأسي الحقيقي (psi/ft).'
+        },
+        example: {
+          ru: 'Дано: MW = 12.0 ppg.\nРасчёт: 12.0 × 0.052 = 0.624 psi/ft.',
+          en: 'Given: MW = 12.0 ppg.\nCalculation: 12.0 × 0.052 = 0.624 psi/ft.',
+          ar: 'المعطيات: MW = 12.0 ppg.\nالحساب: 12.0 × 0.052 = 0.624 psi/ft.'
+        }
+      },
+      mw_from_p: {
+        title: { ru: 'Fluid Density (Mud Weight)', en: 'Fluid Density (Mud Weight)', ar: 'Fluid Density (Mud Weight)' },
+        inputs: {
+          p: { ru: 'Pressure (psi)', en: 'Pressure (psi)', ar: 'Pressure (psi)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Плотность раствора по давлению (Mud Weight) — плотность жидкости, которая создаёт заданное гидростатическое давление на известной вертикальной глубине.',
+          en: 'Fluid density required to exert a given hydrostatic pressure at a known TVD.',
+          ar: 'كثافة سائل الحفر اللازمة لتوليد ضغط هيدروستاتيكي محدد عند عمق رأسي معروف.'
+        },
+        example: {
+          ru: 'Дано: Pressure = 5,200 psi, TVD = 10,000 ft.\nРасчёт: 5,200 ÷ (10,000 × 0.052) = 10.0 ppg.',
+          en: 'Given: Pressure = 5,200 psi, TVD = 10,000 ft.\nCalculation: 5,200 ÷ (10,000 × 0.052) = 10.0 ppg.',
+          ar: 'المعطيات: Pressure = 5,200 psi، TVD = 10,000 ft.\nالحساب: 5,200 ÷ (10,000 × 0.052) = 10.0 ppg.'
+        }
+      },
+      tvd_from_p: {
+        title: { ru: 'Equivalent TVD / Depth', en: 'Equivalent TVD / Depth', ar: 'Equivalent TVD / Depth' },
+        inputs: {
+          p: { ru: 'Pressure (psi)', en: 'Pressure (psi)', ar: 'Pressure (psi)' },
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' }
+        },
+        def: {
+          ru: 'Эквивалентная вертикальная глубина (Equivalent TVD) — глубина, на которой столб раствора известной плотности создаёт заданное давление.',
+          en: 'Equivalent TVD is the vertical depth at which a fluid column of known mud weight produces a specified pressure.',
+          ar: 'العمق الرأسي المكافئ هو العمق الذي يولّد عنده عمود سائل ذو كثافة معلومة الضغط المطلوب.'
+        },
+        example: {
+          ru: 'Дано: Pressure = 4,680 psi, MW = 9.0 ppg.\nРасчёт: 4,680 ÷ (9.0 × 0.052) = 10,000 ft.',
+          en: 'Given: Pressure = 4,680 psi, MW = 9.0 ppg.\nCalculation: 4,680 ÷ (9.0 × 0.052) = 10,000 ft.',
+          ar: 'المعطيات: Pressure = 4,680 psi، MW = 9.0 ppg.\nالحساب: 4,680 ÷ (9.0 × 0.052) = 10,000 ft.'
+        }
+      },
+      mw_trip_margin: {
+        title: { ru: 'Fluid Density with Trip Margin', en: 'Fluid Density with Trip Margin', ar: 'Fluid Density with Trip Margin' },
+        inputs: {
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' },
+          tm: { ru: 'Trip Margin (psi)', en: 'Trip Margin (psi)', ar: 'Trip Margin (psi)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Плотность раствора с рейсовым запасом — плотность раствора с добавлением запаса давления при спуско-подъёмных операциях.',
+          en: 'Mud weight adjusted with an extra pressure margin to help prevent swabbing or kicks while tripping.',
+          ar: 'كثافة سائل الحفر مضافًا إليها هامش ضغط إضافي للمساعدة في منع السحب أو التدفق أثناء سحب المواسير.'
+        },
+        example: {
+          ru: 'Дано: MW = 11.0 ppg, Trip Margin = 200 psi, TVD = 9,500 ft.\nРасчёт: 11.0 + 200 ÷ (9,500 × 0.052) ≈ 11.405 ppg.',
+          en: 'Given: MW = 11.0 ppg, Trip Margin = 200 psi, TVD = 9,500 ft.\nCalculation: 11.0 + 200 ÷ (9,500 × 0.052) ≈ 11.405 ppg.',
+          ar: 'المعطيات: MW = 11.0 ppg، Trip Margin = 200 psi، TVD = 9,500 ft.\nالحساب: 11.0 + 200 ÷ (9,500 × 0.052) ≈ 11.405 ppg.'
+        }
+      },
+      float_loss: {
+        title: { ru: 'Hydrostatic Loss (Casing Float Fails)', en: 'Hydrostatic Loss (Casing Float Fails)', ar: 'Hydrostatic Loss (Casing Float Fails)' },
+        inputs: {
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' },
+          cap: { ru: 'Casing Capacity (bbl/ft)', en: 'Casing Capacity (bbl/ft)', ar: 'Casing Capacity (bbl/ft)' },
+          h: { ru: 'Unfilled Casing Height (ft)', en: 'Unfilled Casing Height (ft)', ar: 'Unfilled Casing Height (ft)' }
+        },
+        def: {
+          ru: 'Потеря гидростатики при незаполнении обсадной колонны и отказе обратного клапана.',
+          en: 'Drop in hydrostatic head when casing is unfilled during RIH and float valve does not hold fluid inside.',
+          ar: 'انخفاض الضغط الهيدروستاتيكي عندما لا تمتلئ أنابيب التغليف أثناء الإنزال.'
+        },
+        example: {
+          ru: 'Дано: MW = 10.0 ppg, Capacity = 0.08 bbl/ft, Unfilled Height = 1,000 ft.\nРасчёт: 10.0 × 0.052 × 0.08 × 1,000 = 41.6 psi.',
+          en: 'Given: MW = 10.0 ppg, Capacity = 0.08 bbl/ft, Unfilled Height = 1,000 ft.\nCalculation: 10.0 × 0.052 × 0.08 × 1,000 = 41.6 psi.',
+          ar: 'المعطيات: MW = 10.0 ppg، Capacity = 0.08 bbl/ft، Unfilled Height = 1,000 ft.\nالحساب: 10.0 × 0.052 × 0.08 × 1,000 = 41.6 psi.'
+        }
+      },
+      form_press: {
+        title: { ru: 'Formation Pressure', en: 'Formation Pressure', ar: 'Formation Pressure' },
+        inputs: {
+          phyd: { ru: 'Hydrostatic in Drillstring (psi)', en: 'Hydrostatic in Drillstring (psi)', ar: 'Hydrostatic in Drillstring (psi)' },
+          sidpp: { ru: 'SIDPP (psi)', en: 'SIDPP (psi)', ar: 'SIDPP (psi)' }
+        },
+        def: {
+          ru: 'Пластовое давление при закрытой скважине равно гидростатическому давлению в бурильной колонне плюс SIDPP.',
+          en: 'Pore fluid pressure; when shut in, equals drillstring hydrostatic pressure plus SIDPP.',
+          ar: 'ضغط موائع التكوين؛ عند إغلاق البئر يساوي الضغط الهيدروستاتيكي داخل السلسلة مضافًا إليه SIDPP.'
+        },
+        example: {
+          ru: 'Дано: Phyd = 5,200 psi, SIDPP = 350 psi.\nРасчёт: 5,200 + 350 = 5,550 psi.',
+          en: 'Given: Phyd = 5,200 psi, SIDPP = 350 psi.\nCalculation: 5,200 + 350 = 5,550 psi.',
+          ar: 'المعطيات: Phyd = 5,200 psi، SIDPP = 350 psi.\nالحساب: 5,200 + 350 = 5,550 psi.'
+        }
+      },
+      kmw: {
+        title: { ru: 'Kill Mud Weight (KMW)', en: 'Kill Mud Weight (KMW)', ar: 'Kill Mud Weight (KMW)' },
+        inputs: {
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' },
+          sidpp: { ru: 'SIDPP (psi)', en: 'SIDPP (psi)', ar: 'SIDPP (psi)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Плотность раствора глушения (KMW), необходимая для уравновешивания пластового давления.',
+          en: 'Mud weight required to balance formation pressure and bring the well under hydrostatic control.',
+          ar: 'كثافة سائل القتل اللازمة لموازنة ضغط التكوين.'
+        },
+        example: {
+          ru: 'Дано: MW = 10.0 ppg, SIDPP = 312 psi, TVD = 10,000 ft.\nРасчёт: 10.0 + 312 ÷ (10,000 × 0.052) = 10.6 ppg.',
+          en: 'Given: MW = 10.0 ppg, SIDPP = 312 psi, TVD = 10,000 ft.\nCalculation: 10.0 + 312 ÷ (10,000 × 0.052) = 10.6 ppg.',
+          ar: 'المعطيات: MW = 10.0 ppg، SIDPP = 312 psi، TVD = 10,000 ft.\nالحساب: 10.0 + 312 ÷ (10,000 × 0.052) = 10.6 ppg.'
+        }
+      },
+      icp: {
+        title: { ru: 'Initial Circulating Pressure (ICP)', en: 'Initial Circulating Pressure (ICP)', ar: 'Initial Circulating Pressure (ICP)' },
+        inputs: {
+          scrpl: { ru: 'SCRPL at Kill Rate (psi)', en: 'SCRPL at Kill Rate (psi)', ar: 'SCRPL at Kill Rate (psi)' },
+          sidpp: { ru: 'SIDPP (psi)', en: 'SIDPP (psi)', ar: 'SIDPP (psi)' }
+        },
+        def: {
+          ru: 'Начальное давление циркуляции (ICP) в стояке в начале глушения на производительности глушения.',
+          en: 'Standpipe pressure at the start of well control circulation at kill rate.',
+          ar: 'ضغط القائم في بداية ضخ القتل بمعدل المضخة المحدد.'
+        },
+        example: {
+          ru: 'Дано: SCRPL = 600 psi, SIDPP = 350 psi.\nРасчёт: 600 + 350 = 950 psi.',
+          en: 'Given: SCRPL = 600 psi, SIDPP = 350 psi.\nCalculation: 600 + 350 = 950 psi.',
+          ar: 'المعطيات: SCRPL = 600 psi، SIDPP = 350 psi.\nالحساب: 600 + 350 = 950 psi.'
+        }
+      },
+      fcp: {
+        title: { ru: 'Final Circulating Pressure (FCP)', en: 'Final Circulating Pressure (FCP)', ar: 'Final Circulating Pressure (FCP)' },
+        inputs: {
+          scrpl: { ru: 'SCRPL (psi)', en: 'SCRPL (psi)', ar: 'SCRPL (psi)' },
+          kmw: { ru: 'Kill MW / KMW (ppg)', en: 'Kill MW / KMW (ppg)', ar: 'Kill MW / KMW (ppg)' },
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' }
+        },
+        def: {
+          ru: 'Конечное давление циркуляции (FCP) после заполнения колонны раствором глушения (KMW).',
+          en: 'Expected circulating pressure at kill rate once the drillstring is filled with KMW.',
+          ar: 'الضغط المتوقع عند معدل ضخ القتل بمجرد امتلاء السلسلة بكثافة KMW.'
+        },
+        example: {
+          ru: 'Дано: SCRPL = 600 psi, KMW = 10.6 ppg, MW = 10.0 ppg.\nРасчёт: 600 × (10.6 ÷ 10.0) = 636 psi.',
+          en: 'Given: SCRPL = 600 psi, KMW = 10.6 ppg, MW = 10.0 ppg.\nCalculation: 600 × (10.6 ÷ 10.0) = 636 psi.',
+          ar: 'المعطيات: SCRPL = 600 psi، KMW = 10.6 ppg، MW = 10.0 ppg.\nالحساب: 600 × (10.6 ÷ 10.0) = 636 psi.'
+        }
+      },
+      max_mw: {
+        title: { ru: 'Maximum Allowable Fluid Density', en: 'Maximum Allowable Fluid Density', ar: 'Maximum Allowable Fluid Density' },
+        inputs: {
+          lot_mw: { ru: 'LOT Mud Weight (ppg)', en: 'LOT Mud Weight (ppg)', ar: 'LOT Mud Weight (ppg)' },
+          lot_p: { ru: 'Surface LOT Pressure (psi)', en: 'Surface LOT Pressure (psi)', ar: 'Surface LOT Pressure (psi)' },
+          shoe_tvd: { ru: 'Casing Shoe TVD (ft)', en: 'Casing Shoe TVD (ft)', ar: 'Casing Shoe TVD (ft)' }
+        },
+        def: {
+          ru: 'Максимально допустимая плотность раствора по данным теста приёмистости (LOT).',
+          en: 'Maximum mud weight limit at the casing shoe determined from Leak-Off Test (LOT) data.',
+          ar: 'أقصى كثافة مسموحة لسائل الحفر عند حذاء التغليف وفق اختبار التسرب (LOT).'
+        },
+        example: {
+          ru: 'Дано: LOT MW = 10.0 ppg, Surface LOT P = 900 psi, Shoe TVD = 6,000 ft.\nРасчёт: 10.0 + 900 ÷ (6,000 × 0.052) ≈ 12.8846 ppg.',
+          en: 'Given: LOT MW = 10.0 ppg, Surface LOT P = 900 psi, Shoe TVD = 6,000 ft.\nCalculation: 10.0 + 900 ÷ (6,000 × 0.052) ≈ 12.8846 ppg.',
+          ar: 'المعطيات: LOT MW = 10.0 ppg، Surface LOT P = 900 psi، Shoe TVD = 6,000 ft.\nالحساب: 10.0 + 900 ÷ (6,000 × 0.052) ≈ 12.8846 ppg.'
+        }
+      },
+      maasp: {
+        title: { ru: 'MAASP', en: 'MAASP', ar: 'MAASP' },
+        inputs: {
+          max_mw: { ru: 'Max Allowable MW (ppg)', en: 'Max Allowable MW (ppg)', ar: 'Max Allowable MW (ppg)' },
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' },
+          shoe_tvd: { ru: 'Casing Shoe TVD (ft)', en: 'Casing Shoe TVD (ft)', ar: 'Casing Shoe TVD (ft)' }
+        },
+        def: {
+          ru: 'Максимально допустимое кольцевое давление на устье (MAASP) при текущей плотности раствора.',
+          en: 'Maximum Allowable Annular Surface Pressure with current mud weight before fracturing at the shoe.',
+          ar: 'أقصى ضغط سطحي مسموح في الفراغ الحلقي بالكثافة الحالية قبل تشقق التكوين عند الحذاء.'
+        },
+        example: {
+          ru: 'Дано: Max MW = 13.0 ppg, Current MW = 10.5 ppg, Shoe TVD = 6,000 ft.\nРасчёт: (13.0 − 10.5) × 0.052 × 6,000 = 780 psi.',
+          en: 'Given: Max MW = 13.0 ppg, Current MW = 10.5 ppg, Shoe TVD = 6,000 ft.\nCalculation: (13.0 − 10.5) × 0.052 × 6,000 = 780 psi.',
+          ar: 'المعطيات: Max MW = 13.0 ppg، Current MW = 10.5 ppg، Shoe TVD = 6,000 ft.\nالحساب: (13.0 − 10.5) × 0.052 × 6,000 = 780 psi.'
+        }
+      },
+      shoe_margin: {
+        title: { ru: 'Safety Margin at the Shoe', en: 'Safety Margin at the Shoe', ar: 'Safety Margin at the Shoe' },
+        inputs: {
+          maasp: { ru: 'MAASP (psi)', en: 'MAASP (psi)', ar: 'MAASP (psi)' },
+          sicp: { ru: 'SICP (psi)', en: 'SICP (psi)', ar: 'SICP (psi)' }
+        },
+        def: {
+          ru: 'Запас давления у башмака между MAASP и текущим SICP.',
+          en: 'Remaining pressure margin between MAASP and current Shut-In Casing Pressure (SICP).',
+          ar: 'هامش الأمان المتبقي بين MAASP وضغط غلاف البئر المغلق الحالي (SICP).'
+        },
+        example: {
+          ru: 'Дано: MAASP = 780 psi, SICP = 420 psi.\nРасчёт: 780 − 420 = 360 psi.',
+          en: 'Given: MAASP = 780 psi, SICP = 420 psi.\nCalculation: 780 − 420 = 360 psi.',
+          ar: 'المعطيات: MAASP = 780 psi، SICP = 420 psi.\nالحساب: 780 − 420 = 360 psi.'
+        }
+      },
+      bleed_vol: {
+        title: { ru: 'Volume to Bleed (Gas Migration)', en: 'Volume to Bleed (Gas Migration)', ar: 'Volume to Bleed (Gas Migration)' },
+        inputs: {
+          wp: { ru: 'Working Pressure to Bleed (psi)', en: 'Working Pressure to Bleed (psi)', ar: 'Working Pressure to Bleed (psi)' },
+          ann_cap: { ru: 'Annular Capacity (bbl/ft)', en: 'Annular Capacity (bbl/ft)', ar: 'Annular Capacity (bbl/ft)' },
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' }
+        },
+        def: {
+          ru: 'Объём раствора для стравливания через штуцер при миграции газа для удержания забойного давления.',
+          en: 'Mud volume bled through the choke to keep bottomhole pressure constant during gas migration.',
+          ar: 'حجم السائل المفرغ عبر الخانق للحفاظ على ثبات ضغط قاع البئر أثناء هجرة الغاز.'
+        },
+        example: {
+          ru: 'Дано: WP to Bleed = 100 psi, Annular Cap = 0.045 bbl/ft, MW = 10.0 ppg.\nРасчёт: 100 × [0.045 ÷ (10.0 × 0.052)] ≈ 8.6538 bbl.',
+          en: 'Given: WP to Bleed = 100 psi, Annular Cap = 0.045 bbl/ft, MW = 10.0 ppg.\nCalculation: 100 × [0.045 ÷ (10.0 × 0.052)] ≈ 8.6538 bbl.',
+          ar: 'المعطيات: WP to Bleed = 100 psi، Annular Cap = 0.045 bbl/ft، MW = 10.0 ppg.\nالحساب: 100 × [0.045 ÷ (10.0 × 0.052)] ≈ 8.6538 bbl.'
+        }
+      },
+      boyle_p2: {
+        title: { ru: "Boyle's Law — New Pressure (P₂)", en: "Boyle's Law — New Pressure (P₂)", ar: "Boyle's Law — New Pressure (P₂)" },
+        inputs: {
+          p1: { ru: 'P₁ (psi)', en: 'P₁ (psi)', ar: 'P₁ (psi)' },
+          v1: { ru: 'V₁ (bbl)', en: 'V₁ (bbl)', ar: 'V₁ (bbl)' },
+          v2: { ru: 'V₂ (bbl)', en: 'V₂ (bbl)', ar: 'V₂ (bbl)' }
+        },
+        def: {
+          ru: 'Давление газа P₂ при изменении объёма с V₁ на V₂ при постоянной температуре.',
+          en: 'Gas pressure P₂ after volume changes from V₁ to V₂ at constant temperature.',
+          ar: 'ضغط الغاز الجديد P₂ عند تغير الحجم من V₁ إلى V₂ بثبات درجة الحرارة.'
+        },
+        example: {
+          ru: 'Дано: P₁ = 1,000 psi, V₁ = 10 bbl, V₂ = 20 bbl.\nРасчёт: (1,000 × 10) ÷ 20 = 500 psi.',
+          en: 'Given: P₁ = 1,000 psi, V₁ = 10 bbl, V₂ = 20 bbl.\nCalculation: (1,000 × 10) ÷ 20 = 500 psi.',
+          ar: 'المعطيات: P₁ = 1,000 psi، V₁ = 10 bbl، V₂ = 20 bbl.\nالحساب: (1,000 × 10) ÷ 20 = 500 psi.'
+        }
+      },
+      boyle_v2: {
+        title: { ru: "Boyle's Law — New Volume (V₂)", en: "Boyle's Law — New Volume (V₂)", ar: "Boyle's Law — New Volume (V₂)" },
+        inputs: {
+          p1: { ru: 'P₁ (psi)', en: 'P₁ (psi)', ar: 'P₁ (psi)' },
+          v1: { ru: 'V₁ (bbl)', en: 'V₁ (bbl)', ar: 'V₁ (bbl)' },
+          p2: { ru: 'P₂ (psi)', en: 'P₂ (psi)', ar: 'P₂ (psi)' }
+        },
+        def: {
+          ru: 'Новый объём газа V₂ при изменении давления с P₁ на P₂ при постоянной температуре.',
+          en: 'Gas volume V₂ when pressure changes from P₁ to P₂ at constant temperature.',
+          ar: 'حجم الغاز الجديد V₂ عندما يتغير الضغط من P₁ إلى P₂ بثبات درجة الحرارة.'
+        },
+        example: {
+          ru: 'Дано: P₁ = 1,000 psi, V₁ = 10 bbl, P₂ = 500 psi.\nРасчёт: (1,000 × 10) ÷ 500 = 20 bbl.',
+          en: 'Given: P₁ = 1,000 psi, V₁ = 10 bbl, P₂ = 500 psi.\nCalculation: (1,000 × 10) ÷ 500 = 20 bbl.',
+          ar: 'المعطيات: P₁ = 1,000 psi، V₁ = 10 bbl، P₂ = 500 psi.\nالحساب: (1,000 × 10) ÷ 500 = 20 bbl.'
+        }
+      },
+      ecd: {
+        title: { ru: 'Equivalent Circulating Density (ECD)', en: 'Equivalent Circulating Density (ECD)', ar: 'Equivalent Circulating Density (ECD)' },
+        inputs: {
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' },
+          apl: { ru: 'Annular Pressure Loss / APL (psi)', en: 'Annular Pressure Loss / APL (psi)', ar: 'Annular Pressure Loss / APL (psi)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Эквивалентная плотность циркуляции (ECD) с учётом потерь давления в кольцевом пространстве (APL).',
+          en: 'Effective mud density in the annulus during circulation including Annular Pressure Loss (APL).',
+          ar: 'الكثافة المكافئة للدوران (ECD) شاملة فواقد الضغط في الفراغ الحلقي (APL).'
+        },
+        example: {
+          ru: 'Дано: MW = 10.0 ppg, APL = 260 psi, TVD = 10,000 ft.\nРасчёт: 10.0 + 260 ÷ (10,000 × 0.052) = 10.5 ppg.',
+          en: 'Given: MW = 10.0 ppg, APL = 260 psi, TVD = 10,000 ft.\nCalculation: 10.0 + 260 ÷ (10,000 × 0.052) = 10.5 ppg.',
+          ar: 'المعطيات: MW = 10.0 ppg، APL = 260 psi، TVD = 10,000 ft.\nالحساب: 10.0 + 260 ÷ (10,000 × 0.052) = 10.5 ppg.'
+        }
+      },
+      p_new_mw: {
+        title: { ru: 'New Pressure with New Mud Weight', en: 'New Pressure with New Mud Weight', ar: 'New Pressure with New Mud Weight' },
+        inputs: {
+          p_old: { ru: 'Current Pressure (psi)', en: 'Current Pressure (psi)', ar: 'Current Pressure (psi)' },
+          mw_new: { ru: 'New MW (ppg)', en: 'New MW (ppg)', ar: 'New MW (ppg)' },
+          mw_old: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' }
+        },
+        def: {
+          ru: 'Пересчёт давления при изменении плотности бурового раствора.',
+          en: 'Adjusted circulating or friction pressure when mud weight changes.',
+          ar: 'تعديل ضغط الدوران أو الاحتكاك عند تغير كثافة سائل الحفر.'
+        },
+        example: {
+          ru: 'Дано: Current P = 2,000 psi, New MW = 12.0 ppg, Current MW = 10.0 ppg.\nРасчёт: 2,000 × (12.0 ÷ 10.0) = 2,400 psi.',
+          en: 'Given: Current P = 2,000 psi, New MW = 12.0 ppg, Current MW = 10.0 ppg.\nCalculation: 2,000 × (12.0 ÷ 10.0) = 2,400 psi.',
+          ar: 'المعطيات: Current P = 2,000 psi، New MW = 12.0 ppg، Current MW = 10.0 ppg.\nالحساب: 2,000 × (12.0 ÷ 10.0) = 2,400 psi.'
+        }
+      },
+      p_new_spm: {
+        title: { ru: 'New Pump Pressure with New SPM (approx.)', en: 'New Pump Pressure with New SPM (approx.)', ar: 'New Pump Pressure with New SPM (approx.)' },
+        inputs: {
+          p_old: { ru: 'Current Pump Pressure (psi)', en: 'Current Pump Pressure (psi)', ar: 'Current Pump Pressure (psi)' },
+          spm_new: { ru: 'New Pump Rate (SPM)', en: 'New Pump Rate (SPM)', ar: 'New Pump Rate (SPM)' },
+          spm_old: { ru: 'Current Pump Rate (SPM)', en: 'Current Pump Rate (SPM)', ar: 'Current Pump Rate (SPM)' }
+        },
+        def: {
+          ru: 'Приближённая оценка давления насоса при новом числе ходов в минуту (SPM).',
+          en: 'Approximate pump pressure at a new stroke rate (SPM) using the square-law relationship.',
+          ar: 'تقدير تقريبي لضغط المضخة عند معدل أشواط جديد (SPM).'
+        },
+        example: {
+          ru: 'Дано: Current P = 1,600 psi, New SPM = 60, Current SPM = 40.\nРасчёт: 1,600 × (60 ÷ 40)² = 3,600 psi.',
+          en: 'Given: Current P = 1,600 psi, New SPM = 60, Current SPM = 40.\nCalculation: 1,600 × (60 ÷ 40)² = 3,600 psi.',
+          ar: 'المعطيات: Current P = 1,600 psi، New SPM = 60، Current SPM = 40.\nالحساب: 1,600 × (60 ÷ 40)² = 3,600 psi.'
+        }
+      },
+      p_per_100_stk: {
+        title: { ru: 'Pressure Change per 100 Strokes', en: 'Pressure Change per 100 Strokes', ar: 'Pressure Change per 100 Strokes' },
+        inputs: {
+          dp: { ru: 'Total Pressure Change (psi)', en: 'Total Pressure Change (psi)', ar: 'Total Pressure Change (psi)' },
+          stk: { ru: 'Total Strokes', en: 'Total Strokes', ar: 'Total Strokes' }
+        },
+        def: {
+          ru: 'Изменение давления на каждые 100 ходов насоса при глушении.',
+          en: 'Pressure drop per 100 pump strokes when stepping down from ICP to FCP.',
+          ar: 'معدل تغير الضغط لكل 100 شوط للمضخة أثناء عملية القتل.'
+        },
+        example: {
+          ru: 'Дано: Total ΔP = 300 psi, Total Strokes = 1,500.\nРасчёт: (300 ÷ 1,500) × 100 = 20 psi/100 stk.',
+          en: 'Given: Total ΔP = 300 psi, Total Strokes = 1,500.\nCalculation: (300 ÷ 1,500) × 100 = 20 psi/100 stk.',
+          ar: 'المعطيات: Total ΔP = 300 psi، Total Strokes = 1,500.\nالحساب: (300 ÷ 1,500) × 100 = 20 psi/100 stk.'
+        }
+      },
+      pump_out_min: {
+        title: { ru: 'Pump Output Rate', en: 'Pump Output Rate', ar: 'Pump Output Rate' },
+        inputs: {
+          disp: { ru: 'Pump Displacement (bbl/stroke)', en: 'Pump Displacement (bbl/stroke)', ar: 'Pump Displacement (bbl/stroke)' },
+          spm: { ru: 'Pump Rate (SPM)', en: 'Pump Rate (SPM)', ar: 'Pump Rate (SPM)' }
+        },
+        def: {
+          ru: 'Минутная подача бурового насоса (bbl/min).',
+          en: 'Flow rate delivered by the mud pump per minute (bbl/min).',
+          ar: 'معدل التدفق الذي تضخه المضخة في الدقيقة الواحدة (bbl/min).'
+        },
+        example: {
+          ru: 'Дано: Displacement = 0.11 bbl/stroke, Rate = 50 SPM.\nРасчёт: 0.11 × 50 = 5.5 bbl/min.',
+          en: 'Given: Displacement = 0.11 bbl/stroke, Rate = 50 SPM.\nCalculation: 0.11 × 50 = 5.5 bbl/min.',
+          ar: 'المعطيات: Displacement = 0.11 bbl/stroke، Rate = 50 SPM.\nالحساب: 0.11 × 50 = 5.5 bbl/min.'
+        }
+      },
+      pump_out_stk: {
+        title: { ru: 'Triplex Pump Output per Stroke', en: 'Triplex Pump Output per Stroke', ar: 'Triplex Pump Output per Stroke' },
+        inputs: {
+          liner: { ru: 'Liner Size (in)', en: 'Liner Size (in)', ar: 'Liner Size (in)' },
+          stroke: { ru: 'Stroke Length (in)', en: 'Stroke Length (in)', ar: 'Stroke Length (in)' },
+          eff: { ru: 'Efficiency (e.g. 0.97)', en: 'Efficiency (e.g. 0.97)', ar: 'Efficiency (e.g. 0.97)' }
+        },
+        def: {
+          ru: 'Подача триплексного насоса за один ход поршня (bbl/stroke).',
+          en: 'Fluid volume pumped per stroke by a triplex pump.',
+          ar: 'حجم السائل المضخوخ لكل شوط للمضخة الثلاثية.'
+        },
+        example: {
+          ru: 'Дано: Liner = 6 in, Stroke = 10 in, Efficiency = 0.97.\nРасчёт: 0.000243 × 6² × 10 × 0.97 ≈ 0.084857 bbl/stroke.',
+          en: 'Given: Liner = 6 in, Stroke = 10 in, Efficiency = 0.97.\nCalculation: 0.000243 × 6² × 10 × 0.97 ≈ 0.084857 bbl/stroke.',
+          ar: 'المعطيات: Liner = 6 in، Stroke = 10 in، Efficiency = 0.97.\nالحساب: 0.000243 × 6² × 10 × 0.97 ≈ 0.084857 bbl/stroke.'
+        }
+      },
+      strokes_to_bit: {
+        title: { ru: 'String Strokes (Strokes to Bit)', en: 'String Strokes (Strokes to Bit)', ar: 'String Strokes (Strokes to Bit)' },
+        inputs: {
+          depth: { ru: 'Depth (ft)', en: 'Depth (ft)', ar: 'Depth (ft)' },
+          cap: { ru: 'Pipe Capacity (bbl/ft)', en: 'Pipe Capacity (bbl/ft)', ar: 'Pipe Capacity (bbl/ft)' },
+          out_stk: { ru: 'Pump Output (bbl/stroke)', en: 'Pump Output (bbl/stroke)', ar: 'Pump Output (bbl/stroke)' }
+        },
+        def: {
+          ru: 'Число ходов насоса для вытеснения раствора из колонны до долота.',
+          en: 'Number of pump strokes required to displace fluid from the drillstring down to the bit.',
+          ar: 'عدد أشواط المضخة اللازمة لإزاحة السائل من سلسلة الحفر حتى رأس الحفر.'
+        },
+        example: {
+          ru: 'Дано: Depth = 10,000 ft, Pipe Cap = 0.0178 bbl/ft, Output = 0.10 bbl/stroke.\nРасчёт: (10,000 × 0.0178) ÷ 0.10 = 1,780 strokes.',
+          en: 'Given: Depth = 10,000 ft, Pipe Cap = 0.0178 bbl/ft, Output = 0.10 bbl/stroke.\nCalculation: (10,000 × 0.0178) ÷ 0.10 = 1,780 strokes.',
+          ar: 'المعطيات: Depth = 10,000 ft، Pipe Cap = 0.0178 bbl/ft، Output = 0.10 bbl/stroke.\nالحساب: (10,000 × 0.0178) ÷ 0.10 = 1,780 strokes.'
+        }
+      },
+      closed_end_disp: {
+        title: { ru: 'Closed End Displacement', en: 'Closed End Displacement', ar: 'Closed End Displacement' },
+        inputs: {
+          cap: { ru: 'Pipe Capacity (bbl/ft)', en: 'Pipe Capacity (bbl/ft)', ar: 'Pipe Capacity (bbl/ft)' },
+          metal: { ru: 'Pipe Metal Displacement (bbl/ft)', en: 'Pipe Metal Displacement (bbl/ft)', ar: 'Pipe Metal Displacement (bbl/ft)' }
+        },
+        def: {
+          ru: 'Суммарное водоизмещение трубы с закрытым концом на 1 фут длины (bbl/ft).',
+          en: 'Total volume displaced per foot by a closed-end pipe.',
+          ar: 'الحجم المزاح لكل قدم لأنبوب مغلق النهاية.'
+        },
+        example: {
+          ru: 'Дано: Pipe Cap = 0.0178 bbl/ft, Metal Disp = 0.0065 bbl/ft.\nРасчёт: 0.0178 + 0.0065 = 0.0243 bbl/ft.',
+          en: 'Given: Pipe Cap = 0.0178 bbl/ft, Metal Disp = 0.0065 bbl/ft.\nCalculation: 0.0178 + 0.0065 = 0.0243 bbl/ft.',
+          ar: 'المعطيات: Pipe Cap = 0.0178 bbl/ft، Metal Disp = 0.0065 bbl/ft.\nالحساب: 0.0178 + 0.0065 = 0.0243 bbl/ft.'
+        }
+      },
+      trip_disp: {
+        title: { ru: 'Displaced Volume (Stripping / Tripping)', en: 'Displaced Volume (Stripping / Tripping)', ar: 'Displaced Volume (Stripping / Tripping)' },
+        inputs: {
+          len: { ru: 'Pipe Length (ft)', en: 'Pipe Length (ft)', ar: 'Pipe Length (ft)' },
+          ced: { ru: 'Closed End Displacement (bbl/ft)', en: 'Closed End Displacement (bbl/ft)', ar: 'Closed End Displacement (bbl/ft)' }
+        },
+        def: {
+          ru: 'Вытесняемый объём раствора при спуске или подъёме труб заданной длины.',
+          en: 'Fluid volume displaced when running or pulling pipe of a given length.',
+          ar: 'حجم السائل المزاح عند إنزال أو سحب أنابيب بطول محدد.'
+        },
+        example: {
+          ru: 'Дано: Length = 2,000 ft, Closed End Disp = 0.0243 bbl/ft.\nРасчёт: 2,000 × 0.0243 = 48.6 bbl.',
+          en: 'Given: Length = 2,000 ft, Closed End Disp = 0.0243 bbl/ft.\nCalculation: 2,000 × 0.0243 = 48.6 bbl.',
+          ar: 'المعطيات: Length = 2,000 ft، Closed End Disp = 0.0243 bbl/ft.\nالحساب: 2,000 × 0.0243 = 48.6 bbl.'
+        }
+      },
+      fill_vol: {
+        title: { ru: 'String Fill Volume', en: 'String Fill Volume', ar: 'String Fill Volume' },
+        inputs: {
+          len: { ru: 'Pipe Length (ft)', en: 'Pipe Length (ft)', ar: 'Pipe Length (ft)' },
+          cap: { ru: 'Pipe Capacity (bbl/ft)', en: 'Pipe Capacity (bbl/ft)', ar: 'Pipe Capacity (bbl/ft)' }
+        },
+        def: {
+          ru: 'Объём раствора для заполнения внутренней полости труб.',
+          en: 'Fluid volume needed to fill the inside of a given length of pipe.',
+          ar: 'حجم السائل اللازم لملء تجويف المواسير لطول محدد.'
+        },
+        example: {
+          ru: 'Дано: Length = 1,000 ft, Pipe Capacity = 0.0178 bbl/ft.\nРасчёт: 1,000 × 0.0178 = 17.8 bbl.',
+          en: 'Given: Length = 1,000 ft, Pipe Capacity = 0.0178 bbl/ft.\nCalculation: 1,000 × 0.0178 = 17.8 bbl.',
+          ar: 'المعطيات: Length = 1,000 ft، Pipe Capacity = 0.0178 bbl/ft.\nالحساب: 1,000 × 0.0178 = 17.8 bbl.'
+        }
+      },
+      slug_vol: {
+        title: { ru: 'Slug Volume (Dry Pipe)', en: 'Slug Volume (Dry Pipe)', ar: 'Slug Volume (Dry Pipe)' },
+        inputs: {
+          len: { ru: 'Length of Dry Pipe (ft)', en: 'Length of Dry Pipe (ft)', ar: 'Length of Dry Pipe (ft)' },
+          cap: { ru: 'Pipe Capacity (bbl/ft)', en: 'Pipe Capacity (bbl/ft)', ar: 'Pipe Capacity (bbl/ft)' },
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' },
+          slug_mw: { ru: 'Slug MW (ppg)', en: 'Slug MW (ppg)', ar: 'Slug MW (ppg)' }
+        },
+        def: {
+          ru: 'Объём утяжелённой пачки (Slug) для опускания уровня жидкости и подъёма «сухой» свечи.',
+          en: 'Volume of heavier mud slug pumped inside drillpipe for dry pipe disconnects.',
+          ar: 'حجم سداد السائل الأثقل الذي يُضخ داخل أنابيب الحفر لفصل الأنابيب جافة.'
+        },
+        example: {
+          ru: 'Дано: Dry Length = 500 ft, Pipe Cap = 0.0178 bbl/ft, MW = 10.0 ppg, Slug MW = 12.0 ppg.\nРасчёт: (500 × 0.0178 × 10.0) ÷ (12.0 − 10.0) = 44.5 bbl.',
+          en: 'Given: Dry Length = 500 ft, Pipe Cap = 0.0178 bbl/ft, MW = 10.0 ppg, Slug MW = 12.0 ppg.\nCalculation: (500 × 0.0178 × 10.0) ÷ (12.0 − 10.0) = 44.5 bbl.',
+          ar: 'المعطيات: Dry Length = 500 ft، Pipe Cap = 0.0178 bbl/ft، MW = 10.0 ppg، Slug MW = 12.0 ppg.\nالحساب: (500 × 0.0178 × 10.0) ÷ (12.0 − 10.0) = 44.5 bbl.'
+        }
+      },
+      slug_pit_gain: {
+        title: { ru: 'Pit Gain due to Slug U-Tubing', en: 'Pit Gain due to Slug U-Tubing', ar: 'Pit Gain due to Slug U-Tubing' },
+        inputs: {
+          vol: { ru: 'Slug Volume (bbl)', en: 'Slug Volume (bbl)', ar: 'Slug Volume (bbl)' },
+          slug_mw: { ru: 'Slug MW (ppg)', en: 'Slug MW (ppg)', ar: 'Slug MW (ppg)' },
+          mw: { ru: 'Current MW (ppg)', en: 'Current MW (ppg)', ar: 'Current MW (ppg)' }
+        },
+        def: {
+          ru: 'Дополнительный рост уровня в ёмкости за счёт U-образного эффекта пачки.',
+          en: 'Additional pit gain caused by U-tubing as a heavy slug falls inside the drillstring.',
+          ar: 'الزيادة الإضافية في حجم الحوض الناتجة عن تأثير أنبوب U عند هبوط السداد الثقيل.'
+        },
+        example: {
+          ru: 'Дано: Slug Vol = 44.5 bbl, Slug MW = 12.0 ppg, MW = 10.0 ppg.\nРасчёт: 44.5 × (12.0 ÷ 10.0 − 1) = 8.9 bbl.',
+          en: 'Given: Slug Vol = 44.5 bbl, Slug MW = 12.0 ppg, MW = 10.0 ppg.\nCalculation: 44.5 × (12.0 ÷ 10.0 − 1) = 8.9 bbl.',
+          ar: 'المعطيات: Slug Vol = 44.5 bbl، Slug MW = 12.0 ppg، MW = 10.0 ppg.\nالحساب: 44.5 × (12.0 ÷ 10.0 − 1) = 8.9 bbl.'
+        }
+      },
+      riser_margin: {
+        title: { ru: 'Riser Margin', en: 'Riser Margin', ar: 'Riser Margin' },
+        inputs: {
+          air_gap: { ru: 'Air Gap (ft)', en: 'Air Gap (ft)', ar: 'Air Gap (ft)' },
+          water_depth: { ru: 'Water Depth (ft)', en: 'Water Depth (ft)', ar: 'Water Depth (ft)' },
+          mw: { ru: 'Mud Weight (ppg)', en: 'Mud Weight (ppg)', ar: 'Mud Weight (ppg)' },
+          water_dens: { ru: 'Water Density (ppg)', en: 'Water Density (ppg)', ar: 'Water Density (ppg)' },
+          tvd: { ru: 'TVD (ft)', en: 'TVD (ft)', ar: 'TVD (ft)' }
+        },
+        def: {
+          ru: 'Добавка к плотности раствора на плавучей установке, компенсирующая морскую воду в райзере.',
+          en: 'Extra mud weight needed on a floating rig to compensate for lighter seawater inside the marine riser.',
+          ar: 'الزيادة المطلوبة في كثافة الطين على الحفارات العائمة لتعويض كثافة ماء البحر داخل القائم.'
+        },
+        example: {
+          ru: 'Дано: Air Gap = 80 ft, Water Depth = 1,000 ft, MW = 11.0 ppg, Water Dens = 8.6 ppg, TVD = 10,000 ft.\nРасчёт: [(1,080 × 11.0 − 1,000 × 8.6)] ÷ (10,000 − 1,080) ≈ 0.3677 ppg.',
+          en: 'Given: Air Gap = 80 ft, Water Depth = 1,000 ft, MW = 11.0 ppg, Water Dens = 8.6 ppg, TVD = 10,000 ft.\nCalculation: [(1,080 × 11.0 − 1,000 × 8.6)] ÷ (10,000 − 1,080) ≈ 0.3677 ppg.',
+          ar: 'المعطيات: Air Gap = 80 ft، Water Depth = 1,000 ft، MW = 11.0 ppg، Water Dens = 8.6 ppg، TVD = 10,000 ft.\nالحساب: [(1,080 × 11.0 − 1,000 × 8.6)] ÷ (10,000 − 1,080) ≈ 0.3677 ppg.'
+        }
+      },
+      roc: {
+        title: { ru: 'Radius of Curvature (ROC)', en: 'Radius of Curvature (ROC)', ar: 'Radius of Curvature (ROC)' },
+        inputs: { bur: { ru: 'Build Up Rate / BUR (°/100 ft)', en: 'Build Up Rate / BUR (°/100 ft)', ar: 'Build Up Rate / BUR (°/100 ft)' } },
+        def: {
+          ru: 'Радиус кривизны дуги набора зенитного угла при заданном BUR.',
+          en: 'Arc radius of a directional build section for a given Build Up Rate (BUR).',
+          ar: 'نصف قطر قوس الزيادة في الحفر الموجه لمعدل زيادة ميل محدد (BUR).'
+        },
+        example: {
+          ru: 'Дано: BUR = 3 °/100 ft.\nРасчёт: 18,000 ÷ (π × 3) ≈ 1,909.86 ft.',
+          en: 'Given: BUR = 3 °/100 ft.\nCalculation: 18,000 ÷ (π × 3) ≈ 1,909.86 ft.',
+          ar: 'المعطيات: BUR = 3 °/100 ft.\nالحساب: 18,000 ÷ (π × 3) ≈ 1,909.86 ft.'
+        }
+      }
+    };
+
+    const CATEGORIES = [
+      {
+        id: 'hydrostatics',
+        formulas: [
+          { id: 'hyd_press', unit: 'psi', expr: 'MW (ppg) × 0.052 × TVD (ft)', inputs: ['mw', 'tvd'], calc: ({ mw, tvd }) => mw * 0.052 * tvd },
+          { id: 'grad', unit: 'psi/ft', expr: 'MW (ppg) × 0.052', inputs: ['mw'], calc: ({ mw }) => mw * 0.052 },
+          { id: 'mw_from_p', unit: 'ppg', expr: 'Pressure (psi) ÷ (TVD (ft) × 0.052)', inputs: ['p', 'tvd'], calc: ({ p, tvd }) => p / (tvd * 0.052) },
+          { id: 'tvd_from_p', unit: 'ft', expr: 'Pressure (psi) ÷ (MW (ppg) × 0.052)', inputs: ['p', 'mw'], calc: ({ p, mw }) => p / (mw * 0.052) },
+          { id: 'mw_trip_margin', unit: 'ppg', expr: 'MW (ppg) + [Trip Margin (psi) ÷ (TVD (ft) × 0.052)]', inputs: ['mw', 'tm', 'tvd'], calc: ({ mw, tm, tvd }) => mw + tm / (tvd * 0.052) },
+          { id: 'float_loss', unit: 'psi', expr: 'MW (ppg) × 0.052 × Csg Cap (bbl/ft) × Unfilled Height (ft)', inputs: ['mw', 'cap', 'h'], calc: ({ mw, cap, h }) => mw * 0.052 * cap * h }
+        ]
+      },
+      {
+        id: 'well_control',
+        formulas: [
+          { id: 'form_press', unit: 'psi', expr: 'Hydrostatic Pressure in Drillstring (psi) + SIDPP (psi)', inputs: ['phyd', 'sidpp'], calc: ({ phyd, sidpp }) => phyd + sidpp },
+          { id: 'kmw', unit: 'ppg', expr: 'Current MW (ppg) + [SIDPP (psi) ÷ (TVD (ft) × 0.052)]', inputs: ['mw', 'sidpp', 'tvd'], calc: ({ mw, sidpp, tvd }) => mw + sidpp / (tvd * 0.052) },
+          { id: 'icp', unit: 'psi', expr: 'SCRPL (psi) + SIDPP (psi)', inputs: ['scrpl', 'sidpp'], calc: ({ scrpl, sidpp }) => scrpl + sidpp },
+          { id: 'fcp', unit: 'psi', expr: 'SCRPL (psi) × [KMW (ppg) ÷ Current MW (ppg)]', inputs: ['scrpl', 'kmw', 'mw'], calc: ({ scrpl, kmw, mw }) => scrpl * (kmw / mw) },
+          { id: 'max_mw', unit: 'ppg', expr: 'LOT MW (ppg) + [Surface LOT Pressure (psi) ÷ (Shoe TVD (ft) × 0.052)]', inputs: ['lot_mw', 'lot_p', 'shoe_tvd'], calc: ({ lot_mw, lot_p, shoe_tvd }) => lot_mw + lot_p / (shoe_tvd * 0.052) },
+          { id: 'maasp', unit: 'psi', expr: '(Max Allowable MW - Current MW) × 0.052 × Shoe TVD (ft)', inputs: ['max_mw', 'mw', 'shoe_tvd'], calc: ({ max_mw, mw, shoe_tvd }) => (max_mw - mw) * 0.052 * shoe_tvd },
+          { id: 'shoe_margin', unit: 'psi', expr: 'MAASP (psi) − SICP (psi)', inputs: ['maasp', 'sicp'], calc: ({ maasp, sicp }) => maasp - sicp },
+          { id: 'bleed_vol', unit: 'bbl', expr: 'Working Pressure to Bleed (psi) × [Annular Cap (bbl/ft) ÷ (MW × 0.052)]', inputs: ['wp', 'ann_cap', 'mw'], calc: ({ wp, ann_cap, mw }) => wp * (ann_cap / (mw * 0.052)) },
+          { id: 'boyle_p2', unit: 'psi', expr: '(P₁ (psi) × V₁ (bbl)) ÷ V₂ (bbl)', inputs: ['p1', 'v1', 'v2'], calc: ({ p1, v1, v2 }) => (p1 * v1) / v2 },
+          { id: 'boyle_v2', unit: 'bbl', expr: '(P₁ (psi) × V₁ (bbl)) ÷ P₂ (psi)', inputs: ['p1', 'v1', 'p2'], calc: ({ p1, v1, p2 }) => (p1 * v1) / p2 }
+        ]
+      },
+      {
+        id: 'hydraulics',
+        formulas: [
+          { id: 'ecd', unit: 'ppg', expr: 'MW (ppg) + [APL (psi) ÷ (TVD (ft) × 0.052)]', inputs: ['mw', 'apl', 'tvd'], calc: ({ mw, apl, tvd }) => mw + apl / (tvd * 0.052) },
+          { id: 'p_new_mw', unit: 'psi', expr: 'Current Pressure (psi) × [New MW (ppg) ÷ Current MW (ppg)]', inputs: ['p_old', 'mw_new', 'mw_old'], calc: ({ p_old, mw_new, mw_old }) => p_old * (mw_new / mw_old) },
+          { id: 'p_new_spm', unit: 'psi', expr: 'Current Pressure (psi) × (New SPM ÷ Current SPM)²', inputs: ['p_old', 'spm_new', 'spm_old'], calc: ({ p_old, spm_new, spm_old }) => p_old * Math.pow(spm_new / spm_old, 2) },
+          { id: 'p_per_100_stk', unit: 'psi/100 stk', expr: '(Total Pressure Change (psi) ÷ Total Strokes) × 100', inputs: ['dp', 'stk'], calc: ({ dp, stk }) => (dp / stk) * 100 }
+        ]
+      },
+      {
+        id: 'pump_strokes',
+        formulas: [
+          { id: 'pump_out_min', unit: 'bbl/min', expr: 'Pump Displacement (bbl/stroke) × Pump Rate (SPM)', inputs: ['disp', 'spm'], calc: ({ disp, spm }) => disp * spm },
+          { id: 'pump_out_stk', unit: 'bbl/stroke', expr: '0.000243 × (Liner Size (in))² × Stroke Length (in) × Efficiency', inputs: ['liner', 'stroke', 'eff'], calc: ({ liner, stroke, eff }) => 0.000243 * liner * liner * stroke * eff },
+          { id: 'strokes_to_bit', unit: 'strokes', expr: '(Depth (ft) × Pipe Capacity (bbl/ft)) ÷ Pump Output (bbl/stroke)', inputs: ['depth', 'cap', 'out_stk'], calc: ({ depth, cap, out_stk }) => (depth * cap) / out_stk }
+        ]
+      },
+      {
+        id: 'volumes_slugs',
+        formulas: [
+          { id: 'closed_end_disp', unit: 'bbl/ft', expr: 'Pipe Capacity (bbl/ft) + Pipe Metal Displacement (bbl/ft)', inputs: ['cap', 'metal'], calc: ({ cap, metal }) => cap + metal },
+          { id: 'trip_disp', unit: 'bbl', expr: 'Length (ft) × Closed End Displacement (bbl/ft)', inputs: ['len', 'ced'], calc: ({ len, ced }) => len * ced },
+          { id: 'fill_vol', unit: 'bbl', expr: 'Length (ft) × Pipe Capacity (bbl/ft)', inputs: ['len', 'cap'], calc: ({ len, cap }) => len * cap },
+          { id: 'slug_vol', unit: 'bbl', expr: '(Dry Pipe Length (ft) × Pipe Cap (bbl/ft) × Current MW) ÷ (Slug MW − Current MW)', inputs: ['len', 'cap', 'mw', 'slug_mw'], calc: ({ len, cap, mw, slug_mw }) => (len * cap * mw) / (slug_mw - mw) },
+          { id: 'slug_pit_gain', unit: 'bbl', expr: 'Slug Volume (bbl) × [(Slug MW ÷ Current MW) − 1]', inputs: ['vol', 'slug_mw', 'mw'], calc: ({ vol, slug_mw, mw }) => vol * (slug_mw / mw - 1) }
+        ]
+      },
+      {
+        id: 'offshore_dir',
+        formulas: [
+          { id: 'riser_margin', unit: 'ppg', expr: '[(Air Gap + Water Depth) × MW − Water Depth × Water Density] ÷ (TVD − Air Gap − Water Depth)', inputs: ['air_gap', 'water_depth', 'mw', 'water_dens', 'tvd'], calc: ({ air_gap, water_depth, mw, water_dens, tvd }) => ((air_gap + water_depth) * mw - water_depth * water_dens) / (tvd - air_gap - water_depth) },
+          { id: 'roc', unit: 'ft', expr: '18,000 ÷ (π × BUR (°/100 ft))', inputs: ['bur'], calc: ({ bur }) => 18000 / (Math.PI * bur) }
+        ]
+      },
+      { id: 'history', formulas: [] }
+    ];
+
+    let currentLang = localStorage.getItem('drilling_calc_lang') || 'ru';
+    if (!UI_TEXT[currentLang]) currentLang = 'ru';
+
+    let activeTab = CATEGORIES[0].id;
+    let activeGuideId = null;
+    const state = {};
+    let historyList = JSON.parse(localStorage.getItem('drilling_calc_history') || '[]');
+
+    function getFormulaTitle(fid) {
+      return (FORMULA_LOCALIZATION[fid] && FORMULA_LOCALIZATION[fid].title[currentLang]) || fid;
+    }
+
+    function getInputLabel(fid, key) {
+      const inpMap = FORMULA_LOCALIZATION[fid] && FORMULA_LOCALIZATION[fid].inputs && FORMULA_LOCALIZATION[fid].inputs[key];
+      return (inpMap && inpMap[currentLang]) || key;
+    }
+
+    function getCategoryName(catId) {
+      const t = UI_TEXT[currentLang];
+      return (t.categories && t.categories[catId]) || catId;
+    }
+
+    function applyDocumentLanguage() {
+      const t = UI_TEXT[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.title = t.pageTitle;
+      document.getElementById('appTitleText').textContent = t.appTitle;
+      document.getElementById('drawerTitle').textContent = t.drawerTitle;
+      document.getElementById('drawerSubtitle').textContent = t.drawerSubtitle;
+      document.getElementById('drawerNote').textContent = t.drawerNote;
+      document.getElementById('guideDefHeading').textContent = t.guideDefHeading;
+      document.getElementById('guideExHeading').textContent = t.guideExHeading;
+      document.getElementById('guideApplyBtn').textContent = t.applyBtn;
+      document.getElementById('guideDoneBtn').textContent = t.closeBtn;
+      document.getElementById('wellPlanningBtnText').textContent = t.wellPlanningBtn;
+      document.getElementById('generateReportText').textContent = t.generateReportBtn;
+      updateReportBadge();
+      if (document.getElementById('wellPlanningModal').classList.contains('open')) {
+        localizeWellPlanningUI();
+        renderWellPlanning();
+      }
+      document.getElementById('guideCloseBtn').setAttribute('aria-label', t.closeBtn);
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!UI_TEXT[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('drilling_calc_lang', lang);
+      applyDocumentLanguage();
+      closeLangDrawer();
+      if (activeGuideId) {
+        openGuideModal(activeGuideId);
+      }
+      render();
+    }
+
+    function openLangDrawer() {
+      document.getElementById('langDrawer').classList.add('open');
+      document.getElementById('langDrawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLangDrawer() {
+      document.getElementById('langDrawer').classList.remove('open');
+      document.getElementById('langDrawer').setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('openLangDrawerBtn').addEventListener('click', openLangDrawer);
+    document.getElementById('closeLangDrawerBtn').addEventListener('click', closeLangDrawer);
+    document.getElementById('langDrawer').addEventListener('click', (e) => {
+      if (e.target.id === 'langDrawer') closeLangDrawer();
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+
+    function findFormulaById(fid) {
+      for (const cat of CATEGORIES) {
+        const found = cat.formulas.find(f => f.id === fid);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function openGuideModal(fid) {
+      const formula = findFormulaById(fid);
+      const loc = FORMULA_LOCALIZATION[fid];
+      if (!formula || !loc) return;
+      activeGuideId = fid;
+      document.getElementById('guideTitle').textContent = getFormulaTitle(fid);
+      document.getElementById('guideFormula').textContent = `${formula.expr}  →  [${formula.unit}]`;
+      document.getElementById('guideDef').textContent = loc.def[currentLang] || loc.def.en;
+      document.getElementById('guideEx').textContent = loc.example[currentLang] || loc.example.en;
+      document.getElementById('guideModal').classList.add('open');
+      document.getElementById('guideModal').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeGuideModal() {
+      activeGuideId = null;
+      document.getElementById('guideModal').classList.remove('open');
+      document.getElementById('guideModal').setAttribute('aria-hidden', 'true');
+    }
+
+    const FORMULA_SAMPLES = {
+      hyd_press: { mw: '10.5', tvd: '10000' },
+      grad: { mw: '12.0' },
+      mw_from_p: { p: '5200', tvd: '10000' },
+      tvd_from_p: { p: '4680', mw: '9.0' },
+      mw_trip_margin: { mw: '11.0', tm: '200', tvd: '9500' },
+      float_loss: { mw: '10.0', cap: '0.08', h: '1000' },
+      form_press: { phyd: '5200', sidpp: '350' },
+      kmw: { mw: '10.0', sidpp: '312', tvd: '10000' },
+      icp: { scrpl: '600', sidpp: '350' },
+      fcp: { scrpl: '600', kmw: '10.6', mw: '10.0' },
+      max_mw: { lot_mw: '10.0', lot_p: '900', shoe_tvd: '6000' },
+      maasp: { max_mw: '13.0', mw: '10.5', shoe_tvd: '6000' },
+      shoe_margin: { maasp: '780', sicp: '420' },
+      bleed_vol: { wp: '100', ann_cap: '0.045', mw: '10.0' },
+      boyle_p2: { p1: '1000', v1: '10', v2: '20' },
+      boyle_v2: { p1: '1000', v1: '10', p2: '500' },
+      ecd: { mw: '10.0', apl: '260', tvd: '10000' },
+      p_new_mw: { p_old: '2000', mw_new: '12.0', mw_old: '10.0' },
+      p_new_spm: { p_old: '1600', spm_new: '60', spm_old: '40' },
+      p_per_100_stk: { dp: '300', stk: '1500' },
+      pump_out_min: { disp: '0.11', spm: '50' },
+      pump_out_stk: { liner: '6', stroke: '10', eff: '0.97' },
+      strokes_to_bit: { depth: '10000', cap: '0.0178', out_stk: '0.10' },
+      closed_end_disp: { cap: '0.0178', metal: '0.0065' },
+      trip_disp: { len: '2000', ced: '0.0243' },
+      fill_vol: { len: '1000', cap: '0.0178' },
+      slug_vol: { len: '500', cap: '0.0178', mw: '10.0', slug_mw: '12.0' },
+      slug_pit_gain: { vol: '44.5', slug_mw: '12.0', mw: '10.0' },
+      riser_margin: { air_gap: '80', water_depth: '1000', mw: '11.0', water_dens: '8.6', tvd: '10000' },
+      roc: { bur: '3' }
+    };
+
+    function applyExampleToFormula() {
+      if (!activeGuideId) return;
+      const sample = FORMULA_SAMPLES[activeGuideId];
+      if (!sample) return;
+      state[activeGuideId] = { ...sample };
+      closeGuideModal();
+      render();
+    }
+
+    document.getElementById('guideCloseBtn').addEventListener('click', closeGuideModal);
+    document.getElementById('guideDoneBtn').addEventListener('click', closeGuideModal);
+    document.getElementById('guideApplyBtn').addEventListener('click', applyExampleToFormula);
+    document.getElementById('guideModal').addEventListener('click', (e) => {
+      if (e.target.id === 'guideModal') closeGuideModal();
+    });
+
+    function formatNum(val) {
+      if (!Number.isFinite(val)) return '—';
+      if (Math.abs(val) >= 1000) return val.toFixed(2);
+      if (Math.abs(val) >= 1) return val.toFixed(4).replace(/\.?0+$/, '');
+      return val.toFixed(6).replace(/\.?0+$/, '');
+    }
+
+    function computeFormula(formula) {
+      const vals = {};
+      for (const key of formula.inputs) {
+        const raw = (state[formula.id] && state[formula.id][key]) || '';
+        if (raw.trim() === '') return null;
+        const num = parseFloat(raw.replace(',', '.'));
+        if (!Number.isFinite(num)) return null;
+        vals[key] = num;
+      }
+      const res = formula.calc(vals);
+      return Number.isFinite(res) ? res : null;
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = CATEGORIES.map(cat => `<button class="tab ${cat.id === activeTab ? 'active' : ''}" data-tab="${cat.id}">${getCategoryName(cat.id)}</button>`).join('');
+      tabsEl.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => { activeTab = btn.dataset.tab; render(); });
+      });
+    }
+
+    function renderHistory(container) {
+      const t = UI_TEXT[currentLang];
+      if (!historyList.length) {
+        container.innerHTML = `<div class="empty">${t.emptyHistory}</div>`;
+        return;
+      }
+      container.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn-sm" id="clearHistory">${t.clearHistory}</button></div>` + historyList.map(item => {
+        const itemTitle = item.fid ? getFormulaTitle(item.fid) : item.title;
+        return `
+          <div class="history-item">
+            <div class="history-top"><span>${itemTitle}</span><span style="color:var(--ok);direction:ltr;unicode-bidi:isolate;">${item.result} ${item.unit}</span></div>
+            <div class="history-meta">${item.inputsText} • ${item.time}</div>
+          </div>
+        `;
+      }).join('');
+      const clearBtn = document.getElementById('clearHistory');
+      if (clearBtn) clearBtn.addEventListener('click', () => { historyList = []; localStorage.removeItem('drilling_calc_history'); updateReportBadge(); render(); });
+    }
+
+    function render() {
+      const t = UI_TEXT[currentLang];
+      renderTabs();
+      const content = document.getElementById('content');
+      const cat = CATEGORIES.find(c => c.id === activeTab);
+      const installBanner = deferredPrompt ? `<div class="install-banner"><span>${t.installText}</span><button class="install-btn" id="installAppBtn">${t.installBtn}</button></div>` : '';
+      if (cat.id === 'history') {
+        content.innerHTML = installBanner + '<div id="historyInner"></div>';
+        renderHistory(document.getElementById('historyInner'));
+      } else {
+        content.innerHTML = installBanner + cat.formulas.map(f => {
+          const res = computeFormula(f);
+          const fTitle = getFormulaTitle(f.id);
+          return `
+            <div class="formula-card" data-fid="${f.id}">
+              <div class="formula-header"><h2 class="formula-title">${fTitle}</h2><span class="formula-unit">${f.unit}</span></div>
+              <div class="formula-expr">${f.expr}</div>
+              <div class="inputs-grid">
+                ${f.inputs.map(key => {
+                  const v = (state[f.id] && state[f.id][key]) || '';
+                  const labelText = getInputLabel(f.id, key);
+                  return `<div class="field"><label>${labelText}</label><input type="text" inputmode="decimal" placeholder="0" value="${escapeHtml(v)}" data-fid="${f.id}" data-key="${key}" /></div>`;
+                }).join('')}
+              </div>
+              <div class="result-box"><span class="result-label">${t.resultLabel}</span><span class="result-value" id="res-${f.id}">${res === null ? '—' : `${formatNum(res)} ${f.unit}`}</span></div>
+              <div class="actions">
+                <button class="btn-sm save" data-save="${f.id}">${t.saveBtn}</button>
+                <button class="btn-sm" data-reset="${f.id}">${t.resetBtn}</button>
+                <button class="btn-sm guide" data-guide="${f.id}">${t.guideBtn}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const installBtn = document.getElementById('installAppBtn');
+      if (installBtn && deferredPrompt) {
+        installBtn.addEventListener('click', async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; render(); });
+      }
+      content.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const fid = e.target.dataset.fid;
+          const key = e.target.dataset.key;
+          if (!state[fid]) state[fid] = {};
+          state[fid][key] = e.target.value;
+          const formula = findFormulaById(fid);
+          if (!formula) return;
+          const res = computeFormula(formula);
+          const resEl = document.getElementById(`res-${fid}`);
+          if (resEl) resEl.textContent = res === null ? '—' : `${formatNum(res)} ${formula.unit}`;
+        });
+      });
+      content.querySelectorAll('[data-reset]').forEach(btn => {
+        btn.addEventListener('click', () => { state[btn.dataset.reset] = {}; render(); });
+      });
+      content.querySelectorAll('[data-guide]').forEach(btn => {
+        btn.addEventListener('click', () => openGuideModal(btn.dataset.guide));
+      });
+      content.querySelectorAll('[data-save]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fid = btn.dataset.save;
+          const formula = findFormulaById(fid);
+          if (!formula) return;
+          const res = computeFormula(formula);
+          if (res === null) return;
+          const inputsText = formula.inputs.map(key => {
+            const shortName = getInputLabel(fid, key).split(' ')[0];
+            return `${shortName}: ${state[fid][key]}`;
+          }).join(', ');
+          historyList.unshift({
+            fid,
+            title: getFormulaTitle(fid),
+            result: formatNum(res),
+            unit: formula.unit,
+            inputsText,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          historyList = historyList.slice(0, 50);
+          localStorage.setItem('drilling_calc_history', JSON.stringify(historyList));
+          updateReportBadge();
+          btn.textContent = UI_TEXT[currentLang].savedBtn;
+          setTimeout(() => {
+            if (btn.isConnected) btn.textContent = UI_TEXT[currentLang].saveBtn;
+          }, 1000);
+        });
+      });
+    }
+
+    const PIPE_LIBRARY = [
+      { id: 'dp_2_3_8', label: '2-3/8" DP (1.815" ID)', cap: 0.0032 },
+      { id: 'dp_2_7_8', label: '2-7/8" DP (2.151" ID)', cap: 0.0045 },
+      { id: 'dp_3_1_2', label: '3-1/2" DP (2.764" ID)', cap: 0.00742 },
+      { id: 'dp_4_0', label: '4" DP (3.340" ID)', cap: 0.01084 },
+      { id: 'dp_4_1_2', label: '4-1/2" DP (3.826" ID)', cap: 0.01422 },
+      { id: 'dp_5_0_195', label: '5" DP 19.5# (4.276" ID)', cap: 0.01776 },
+      { id: 'dp_5_0_256', label: '5" DP 25.6# (4.000" ID)', cap: 0.01554 },
+      { id: 'dp_5_1_2', label: '5-1/2" DP (4.670" ID)', cap: 0.02118 },
+      { id: 'dp_6_5_8', label: '6-5/8" DP (5.965" ID)', cap: 0.03457 },
+      { id: 'hwdp_5_0', label: '5" HWDP (3.000" ID)', cap: 0.00874 },
+      { id: 'dc_6_3_4', label: '6-3/4" DC (2.813" ID)', cap: 0.00769 },
+      { id: 'dc_8_0', label: '8" DC (3.000" ID)', cap: 0.00874 }
+    ];
+
+    const DEFAULT_WP_DATA = {
+      stations: [
+        { id: 1, interval: 'Surface / KOP', md: 0, inc: 0, azm: 45 },
+        { id: 2, interval: 'Build Start', md: 2500, inc: 0, azm: 45 },
+        { id: 3, interval: 'End Build / Landing', md: 5500, inc: 60, azm: 45 },
+        { id: 4, interval: 'Lateral / Target', md: 8200, inc: 88, azm: 45 }
+      ],
+      formations: [
+        { id: 1, name: 'Overburden / Shale', topTvd: 0, botTvd: 2200, color: '#38bdf8' },
+        { id: 2, name: 'Sandstone Cap', topTvd: 2200, botTvd: 4400, color: '#f59e0b' },
+        { id: 3, name: 'Reservoir Zone', topTvd: 4400, botTvd: 6200, color: '#22c55e' }
+      ],
+      pipes: [
+        { id: 1, pipeId: 'dp_5_0_195', length: 6500 },
+        { id: 2, pipeId: 'hwdp_5_0', length: 900 },
+        { id: 3, pipeId: 'dc_6_3_4', length: 800 }
+      ]
+    };
+
+    let wpData = JSON.parse(localStorage.getItem('drilling_wp_data') || 'null') || JSON.parse(JSON.stringify(DEFAULT_WP_DATA));
+
+    function saveWpData() {
+      localStorage.setItem('drilling_wp_data', JSON.stringify(wpData));
+    }
+
+    function computeTrajectoryStations(stations) {
+      const deg2rad = Math.PI / 180;
+      const rad2deg = 180 / Math.PI;
+      let tvd = 0;
+      let north = 0;
+      let east = 0;
+      let disp = 0;
+      return stations.map((st, idx) => {
+        const md = Number(st.md) || 0;
+        const inc = Number(st.inc) || 0;
+        const azm = Number(st.azm) || 0;
+        if (idx === 0) {
+          return { ...st, md, inc, azm, tvd: 0, north: 0, east: 0, disp: 0, dls: 0 };
+        }
+        const prev = stations[idx - 1];
+        const pMd = Number(prev.md) || 0;
+        const pInc = Number(prev.inc) || 0;
+        const pAzm = Number(prev.azm) || 0;
+        const dMd = md - pMd;
+        const i1 = pInc * deg2rad, i2 = inc * deg2rad;
+        const a1 = pAzm * deg2rad, a2 = azm * deg2rad;
+        const cosDog = Math.max(-1, Math.min(1, Math.cos(i2 - i1) - Math.sin(i1) * Math.sin(i2) * (1 - Math.cos(a2 - a1))));
+        const dogleg = Math.acos(cosDog);
+        const rf = dogleg < 1e-6 ? 1 : (2 / dogleg) * Math.tan(dogleg / 2);
+        const dTvd = 0.5 * dMd * (Math.cos(i1) + Math.cos(i2)) * rf;
+        const dNorth = 0.5 * dMd * (Math.sin(i1) * Math.cos(a1) + Math.sin(i2) * Math.cos(a2)) * rf;
+        const dEast = 0.5 * dMd * (Math.sin(i1) * Math.sin(a1) + Math.sin(i2) * Math.sin(a2)) * rf;
+        tvd += dTvd;
+        north += dNorth;
+        east += dEast;
+        disp = Math.hypot(north, east);
+        const dls = Math.abs(dMd) > 1e-6 ? (dogleg * rad2deg / dMd) * 100 : 0;
+        return { ...st, md, inc, azm, tvd, north, east, disp, dls };
+      });
+    }
+
+    function computePipeStringSummary(pipes) {
+      let totalLen = 0;
+      let totalVol = 0;
+      const rows = pipes.map(p => {
+        const spec = PIPE_LIBRARY.find(x => x.id === p.pipeId) || PIPE_LIBRARY[5];
+        const len = Number(p.length) || 0;
+        const vol = len * spec.cap;
+        totalLen += len;
+        totalVol += vol;
+        return { ...p, spec, len, vol };
+      });
+      return { rows, totalLen, totalVol };
+    }
+
+    function localizeWellPlanningUI() {
+      const t = UI_TEXT[currentLang];
+      document.getElementById('wpTitleText').textContent = t.wellPlanningBtn;
+      document.getElementById('wpSubtitleText').textContent = t.wpSubtitle;
+      document.getElementById('wpTrajHeading').textContent = t.wpTrajHeading;
+      document.getElementById('wpAddStationLabel').textContent = t.wpAddStationLabel;
+      document.getElementById('wpThInterval').textContent = t.wpThInterval;
+      document.getElementById('wpThMd').textContent = t.wpThMd;
+      document.getElementById('wpThInc').textContent = t.wpThInc;
+      document.getElementById('wpThAzm').textContent = t.wpThAzm;
+      document.getElementById('wpThTvd').textContent = t.wpThTvd;
+      document.getElementById('wpThDisp').textContent = t.wpThDisp;
+      document.getElementById('wpThDls').textContent = t.wpThDls;
+      document.getElementById('wpThAct').textContent = t.wpThAct;
+      document.getElementById('wpPlotHeading').textContent = t.wpPlotHeading;
+      document.getElementById('wpAddLayerLabel').textContent = t.wpAddLayerLabel;
+      document.getElementById('wpThLayerName').textContent = t.wpThLayerName;
+      document.getElementById('wpThLayerTop').textContent = t.wpThLayerTop;
+      document.getElementById('wpThLayerBot').textContent = t.wpThLayerBot;
+      document.getElementById('wpThLayerColor').textContent = t.wpThLayerColor;
+      document.getElementById('wpThLayerAct').textContent = t.wpThLayerAct;
+      document.getElementById('wpPipeHeading').textContent = t.wpPipeHeading;
+      document.getElementById('wpAddPipeLabel').textContent = t.wpAddPipeLabel;
+      document.getElementById('wpThPipeSize').textContent = t.wpThPipeSize;
+      document.getElementById('wpThPipeLen').textContent = t.wpThPipeLen;
+      document.getElementById('wpThPipeCap').textContent = t.wpThPipeCap;
+      document.getElementById('wpThPipeVol').textContent = t.wpThPipeVol;
+      document.getElementById('wpThPipeAct').textContent = t.wpThPipeAct;
+      document.getElementById('wpSaveToHistoryBtn').textContent = t.wpSaveHistoryBtn;
+      document.getElementById('wpCloseBtn').textContent = t.closeBtn;
+    }
+
+    function drawTrajectoryCanvas(calcStations) {
+      const canvas = document.getElementById('wpTrajCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#091120';
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 56, padR = 18, padT = 18, padB = 34;
+      const plotW = Math.max(40, w - padL - padR);
+      const plotH = Math.max(40, h - padT - padB);
+
+      const maxTvdRaw = Math.max(1000, ...calcStations.map(s => s.tvd), ...wpData.formations.map(f => Number(f.botTvd) || 0));
+      const maxDispRaw = Math.max(500, ...calcStations.map(s => s.disp));
+      const maxTvd = Math.ceil(maxTvdRaw / 500) * 500;
+      const maxDisp = Math.ceil(maxDispRaw / 500) * 500;
+
+      const xToPx = (val) => padL + (val / maxDisp) * plotW;
+      const yToPx = (val) => padT + (val / maxTvd) * plotH;
+
+      wpData.formations.forEach(layer => {
+        const top = Math.max(0, Number(layer.topTvd) || 0);
+        const bot = Math.max(top, Number(layer.botTvd) || top);
+        const y1 = yToPx(top);
+        const y2 = yToPx(bot);
+        const lh = Math.max(2, y2 - y1);
+        ctx.save();
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = layer.color || '#38bdf8';
+        ctx.fillRect(padL, y1, plotW, lh);
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = layer.color || '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y1);
+        ctx.lineTo(padL + plotW, y1);
+        ctx.stroke();
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(layer.name || '', padL + 6, Math.min(padT + plotH - 4, y1 + 12));
+        ctx.restore();
+      });
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px monospace';
+
+      for (let i = 0; i <= 5; i++) {
+        const tvdTick = (maxTvd / 5) * i;
+        const y = yToPx(tvdTick);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(tvdTick) + 'ft', 4, y + 3);
+      }
+
+      for (let j = 0; j <= 4; j++) {
+        const dispTick = (maxDisp / 4) * j;
+        const x = xToPx(dispTick);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+        ctx.fillText(Math.round(dispTick) + 'ft', Math.max(padL, x - 16), h - 10);
+      }
+
+      if (calcStations.length > 0) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        calcStations.forEach((pt, idx) => {
+          const px = xToPx(pt.disp);
+          const py = yToPx(pt.tvd);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        calcStations.forEach(pt => {
+          const px = xToPx(pt.disp);
+          const py = yToPx(pt.tvd);
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      const legendEl = document.getElementById('wpFormationsLegend');
+      if (legendEl) {
+        legendEl.innerHTML = wpData.formations.map(f =>
+          `<span class="wp-legend-item"><span class="wp-swatch" style="background:${escapeHtml(f.color || '#38bdf8')}"></span>${escapeHtml(f.name)} (${escapeHtml(f.topTvd)}–${escapeHtml(f.botTvd)} ft)</span>`
+        ).join('');
+      }
+    }
+
+    function updateWellPlanningLive() {
+      const t = UI_TEXT[currentLang];
+      const calcStations = computeTrajectoryStations(wpData.stations);
+      const pipeSummary = computePipeStringSummary(wpData.pipes);
+      const maxDls = calcStations.reduce((m, s) => Math.max(m, s.dls || 0), 0);
+      const lastSt = calcStations[calcStations.length - 1] || { tvd: 0, disp: 0 };
+
+      const stRows = document.querySelectorAll('#wpStationsBody tr');
+      calcStations.forEach((st, idx) => {
+        const row = stRows[idx];
+        if (!row) return;
+        const cells = row.querySelectorAll('.wp-calc-val');
+        if (cells[0]) cells[0].textContent = `${formatNum(st.tvd)} ft`;
+        if (cells[1]) cells[1].textContent = `${formatNum(st.disp)} ft`;
+        if (cells[2]) cells[2].textContent = formatNum(st.dls);
+      });
+
+      const ppRows = document.querySelectorAll('#wpPipesBody tr');
+      pipeSummary.rows.forEach((p, idx) => {
+        const row = ppRows[idx];
+        if (!row) return;
+        const cells = row.querySelectorAll('.wp-calc-val');
+        if (cells[0]) cells[0].textContent = `${p.spec.cap}`;
+        if (cells[1]) cells[1].textContent = `${formatNum(p.vol)} bbl`;
+      });
+
+      const kpiGrid = document.getElementById('wpKpiGrid');
+      if (kpiGrid) {
+        kpiGrid.innerHTML = `
+          <div class="wp-kpi"><span>${escapeHtml(t.wpKpiTvd)}</span><strong>${formatNum(lastSt.tvd)} ft</strong></div>
+          <div class="wp-kpi"><span>${escapeHtml(t.wpKpiDisp)}</span><strong>${formatNum(lastSt.disp)} ft</strong></div>
+          <div class="wp-kpi"><span>${escapeHtml(t.wpKpiMaxDls)}</span><strong>${formatNum(maxDls)} °/100ft</strong></div>
+          <div class="wp-kpi"><span>${escapeHtml(t.wpKpiPipeVol)}</span><strong>${formatNum(pipeSummary.totalVol)} bbl</strong></div>
+        `;
+      }
+
+      drawTrajectoryCanvas(calcStations);
+    }
+
+    function renderWellPlanning() {
+      const t = UI_TEXT[currentLang];
+      const calcStations = computeTrajectoryStations(wpData.stations);
+      const pipeSummary = computePipeStringSummary(wpData.pipes);
+      const maxDls = calcStations.reduce((m, s) => Math.max(m, s.dls || 0), 0);
+      const lastSt = calcStations[calcStations.length - 1] || { tvd: 0, disp: 0 };
+
+      document.getElementById('wpStationsBody').innerHTML = calcStations.map((st, idx) => `
+        <tr>
+          <td><input class="wp-cell-inp" style="min-width:110px;direction:inherit;" type="text" value="${escapeHtml(st.interval)}" data-wp-st="${idx}" data-field="interval" /></td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${st.md}" data-wp-st="${idx}" data-field="md" /></td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${st.inc}" data-wp-st="${idx}" data-field="inc" /></td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${st.azm}" data-wp-st="${idx}" data-field="azm" /></td>
+          <td class="wp-calc-val">${formatNum(st.tvd)} ft</td>
+          <td class="wp-calc-val">${formatNum(st.disp)} ft</td>
+          <td class="wp-calc-val">${formatNum(st.dls)}</td>
+          <td>${calcStations.length > 1 ? `<button type="button" class="wp-del-btn" data-wp-del-st="${idx}">✕</button>` : ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('wpFormationsBody').innerHTML = wpData.formations.map((f, idx) => `
+        <tr>
+          <td><input class="wp-cell-inp" style="min-width:110px;direction:inherit;" type="text" value="${escapeHtml(f.name)}" data-wp-fm="${idx}" data-field="name" /></td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${f.topTvd}" data-wp-fm="${idx}" data-field="topTvd" /></td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${f.botTvd}" data-wp-fm="${idx}" data-field="botTvd" /></td>
+          <td><input type="color" value="${escapeHtml(f.color || '#38bdf8')}" data-wp-fm="${idx}" data-field="color" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;" /></td>
+          <td>${wpData.formations.length > 1 ? `<button type="button" class="wp-del-btn" data-wp-del-fm="${idx}">✕</button>` : ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('wpPipesBody').innerHTML = pipeSummary.rows.map((p, idx) => `
+        <tr>
+          <td>
+            <select class="wp-cell-inp" style="min-width:150px;" data-wp-pp="${idx}" data-field="pipeId">
+              ${PIPE_LIBRARY.map(opt => `<option value="${opt.id}" ${opt.id === p.pipeId ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`).join('')}
+            </select>
+          </td>
+          <td><input class="wp-cell-inp" type="number" step="any" value="${p.length}" data-wp-pp="${idx}" data-field="length" /></td>
+          <td class="wp-calc-val">${p.spec.cap}</td>
+          <td class="wp-calc-val">${formatNum(p.vol)} bbl</td>
+          <td>${pipeSummary.rows.length > 1 ? `<button type="button" class="wp-del-btn" data-wp-del-pp="${idx}">✕</button>` : ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('wpKpiGrid').innerHTML = `
+        <div class="wp-kpi"><span>${escapeHtml(t.wpKpiTvd)}</span><strong>${formatNum(lastSt.tvd)} ft</strong></div>
+        <div class="wp-kpi"><span>${escapeHtml(t.wpKpiDisp)}</span><strong>${formatNum(lastSt.disp)} ft</strong></div>
+        <div class="wp-kpi"><span>${escapeHtml(t.wpKpiMaxDls)}</span><strong>${formatNum(maxDls)} °/100ft</strong></div>
+        <div class="wp-kpi"><span>${escapeHtml(t.wpKpiPipeVol)}</span><strong>${formatNum(pipeSummary.totalVol)} bbl</strong></div>
+      `;
+
+      drawTrajectoryCanvas(calcStations);
+      bindWellPlanningEvents();
+    }
+
+    function bindWellPlanningEvents() {
+      document.querySelectorAll('[data-wp-st]').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.wpSt);
+          const field = e.target.dataset.field;
+          if (!wpData.stations[idx]) return;
+          wpData.stations[idx][field] = field === 'interval' ? e.target.value : (parseFloat(e.target.value) || 0);
+          saveWpData();
+          updateWellPlanningLive();
+        });
+      });
+      document.querySelectorAll('[data-wp-del-st]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wpData.stations.splice(Number(btn.dataset.wpDelSt), 1);
+          saveWpData();
+          renderWellPlanning();
+        });
+      });
+      document.querySelectorAll('[data-wp-fm]').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.wpFm);
+          const field = e.target.dataset.field;
+          if (!wpData.formations[idx]) return;
+          wpData.formations[idx][field] = (field === 'name' || field === 'color') ? e.target.value : (parseFloat(e.target.value) || 0);
+          saveWpData();
+          updateWellPlanningLive();
+        });
+      });
+      document.querySelectorAll('[data-wp-del-fm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wpData.formations.splice(Number(btn.dataset.wpDelFm), 1);
+          saveWpData();
+          renderWellPlanning();
+        });
+      });
+      document.querySelectorAll('[data-wp-pp]').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.wpPp);
+          const field = e.target.dataset.field;
+          if (!wpData.pipes[idx]) return;
+          wpData.pipes[idx][field] = field === 'pipeId' ? e.target.value : (parseFloat(e.target.value) || 0);
+          saveWpData();
+          updateWellPlanningLive();
+        });
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.wpPp);
+          const field = e.target.dataset.field;
+          if (field === 'length' && wpData.pipes[idx]) {
+            wpData.pipes[idx][field] = parseFloat(e.target.value) || 0;
+            saveWpData();
+            updateWellPlanningLive();
+          }
+        });
+      });
+      document.querySelectorAll('[data-wp-del-pp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wpData.pipes.splice(Number(btn.dataset.wpDelPp), 1);
+          saveWpData();
+          renderWellPlanning();
+        });
+      });
+    }
+
+    function openWellPlanningModal() {
+      closeLangDrawer();
+      localizeWellPlanningUI();
+      renderWellPlanning();
+      const modal = document.getElementById('wellPlanningModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeWellPlanningModal() {
+      const modal = document.getElementById('wellPlanningModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('openWellPlanningBtn').addEventListener('click', openWellPlanningModal);
+    document.getElementById('closeWellPlanningBtn').addEventListener('click', closeWellPlanningModal);
+    document.getElementById('wpCloseBtn').addEventListener('click', closeWellPlanningModal);
+    document.getElementById('wellPlanningModal').addEventListener('click', (e) => {
+      if (e.target.id === 'wellPlanningModal') closeWellPlanningModal();
+    });
+
+    document.getElementById('wpAddStationBtn').addEventListener('click', () => {
+      const last = wpData.stations[wpData.stations.length - 1] || { md: 0, inc: 0, azm: 0 };
+      wpData.stations.push({
+        id: Date.now(),
+        interval: `Stn ${wpData.stations.length + 1}`,
+        md: (Number(last.md) || 0) + 1000,
+        inc: Number(last.inc) || 0,
+        azm: Number(last.azm) || 0
+      });
+      saveWpData();
+      renderWellPlanning();
+    });
+
+    document.getElementById('wpAddLayerBtn').addEventListener('click', () => {
+      const palette = ['#38bdf8', '#f59e0b', '#22c55e', '#a855f7', '#f43f5e'];
+      const last = wpData.formations[wpData.formations.length - 1] || { botTvd: 0 };
+      const top = Number(last.botTvd) || 0;
+      wpData.formations.push({
+        id: Date.now(),
+        name: `Zone ${wpData.formations.length + 1}`,
+        topTvd: top,
+        botTvd: top + 1500,
+        color: palette[wpData.formations.length % palette.length]
+      });
+      saveWpData();
+      renderWellPlanning();
+    });
+
+    document.getElementById('wpAddPipeBtn').addEventListener('click', () => {
+      wpData.pipes.push({
+        id: Date.now(),
+        pipeId: PIPE_LIBRARY[5].id,
+        length: 1000
+      });
+      saveWpData();
+      renderWellPlanning();
+    });
+
+    document.getElementById('wpSaveToHistoryBtn').addEventListener('click', (e) => {
+      const t = UI_TEXT[currentLang];
+      const calcStations = computeTrajectoryStations(wpData.stations);
+      const pipeSummary = computePipeStringSummary(wpData.pipes);
+      const lastSt = calcStations[calcStations.length - 1] || { tvd: 0, disp: 0 };
+      const titleMap = {
+        ru: 'Well Planning — Траектория и колонна труб',
+        en: 'Well Planning — Trajectory & String Volume',
+        ar: 'Well Planning — المسار وحجم السلسلة'
+      };
+      historyList.unshift({
+        fid: null,
+        title: titleMap[currentLang] || 'Well Planning',
+        result: `${formatNum(pipeSummary.totalVol)} bbl (TVD ${formatNum(lastSt.tvd)} ft)`,
+        unit: '',
+        inputsText: `MD: ${lastSt.md} ft, Disp: ${formatNum(lastSt.disp)} ft, String: ${formatNum(pipeSummary.totalLen)} ft`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      historyList = historyList.slice(0, 50);
+      localStorage.setItem('drilling_calc_history', JSON.stringify(historyList));
+      updateReportBadge();
+      const btn = e.currentTarget;
+      const orig = btn.textContent;
+      btn.textContent = t.wpSavedHistoryToast;
+      setTimeout(() => { if (btn.isConnected) btn.textContent = orig; }, 1100);
+    });
+
+    function updateReportBadge() {
+      const badge = document.getElementById('reportSavedCount');
+      if (badge) badge.textContent = String(historyList.length);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateTechnicalPdfReport() {
+      const t = UI_TEXT[currentLang];
+      if (!historyList.length) {
+        alert(t.reportEmptyAlert);
+        return;
+      }
+
+      const now = new Date();
+      const locale = currentLang === 'ru' ? 'ru-RU' : currentLang === 'ar' ? 'ar-SA' : 'en-US';
+      const dateStr = now.toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const langNames = { ru: 'Русский (RU)', en: 'English (EN)', ar: 'العربية (AR)' };
+
+      const rowsHtml = historyList.map((item, idx) => {
+        const formulaObj = item.fid ? findFormulaById(item.fid) : null;
+        const title = item.fid ? getFormulaTitle(item.fid) : item.title;
+        const exprLine = formulaObj ? `<div class="rpt-formula">${escapeHtml(formulaObj.expr)}</div>` : '';
+        return `
+          <tr>
+            <td class="rpt-num">${idx + 1}</td>
+            <td><strong>${escapeHtml(title)}</strong>${exprLine}</td>
+            <td>${escapeHtml(item.inputsText)}</td>
+            <td class="rpt-res">${escapeHtml(item.result)} ${escapeHtml(item.unit)}</td>
+            <td>${escapeHtml(item.time)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const reportRoot = document.getElementById('printReportRoot');
+      reportRoot.innerHTML = `
+        <div class="rpt-header">
+          <div class="rpt-header-top">
+            <div>
+              <h1 class="rpt-title">${escapeHtml(t.reportHeaderTitle)}</h1>
+              <div class="rpt-sub">${escapeHtml(t.reportHeaderSub)}</div>
+            </div>
+            <div class="rpt-badge">API ver1.0</div>
+          </div>
+          <div class="rpt-meta-grid">
+            <div class="rpt-meta-cell">
+              <span>${escapeHtml(t.reportDateLabel)}</span>
+              <strong>${escapeHtml(dateStr)} ${escapeHtml(timeStr)}</strong>
+            </div>
+            <div class="rpt-meta-cell">
+              <span>${escapeHtml(t.reportCountLabel)}</span>
+              <strong>${historyList.length}</strong>
+            </div>
+            <div class="rpt-meta-cell">
+              <span>${escapeHtml(t.reportLangLabel)}</span>
+              <strong>${escapeHtml(langNames[currentLang] || currentLang.toUpperCase())}</strong>
+            </div>
+          </div>
+        </div>
+        <table class="rpt-table">
+          <thead>
+            <tr>
+              <th class="rpt-num">${escapeHtml(t.reportColNum)}</th>
+              <th>${escapeHtml(t.reportColParam)}</th>
+              <th>${escapeHtml(t.reportColInputs)}</th>
+              <th>${escapeHtml(t.reportColResult)}</th>
+              <th>${escapeHtml(t.reportColTime)}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="rpt-footer">
+          <span>${escapeHtml(t.reportFooterNote)}</span>
+          <span>${escapeHtml(dateStr)}</span>
+        </div>
+      `;
+
+      closeLangDrawer();
+      const prevTitle = document.title;
+      document.title = `Drilling_Report_${now.toISOString().slice(0, 10)}`;
+      setTimeout(() => {
+        window.print();
+        document.title = prevTitle;
+      }, 120);
+    }
+
+    document.getElementById('generateReportBtn').addEventListener('click', generateTechnicalPdfReport);
+
+    applyDocumentLanguage();
+    render();
+  </script>
+</body>
+</html>
