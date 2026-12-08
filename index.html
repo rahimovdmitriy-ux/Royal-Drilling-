@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Quantum Oilfield — Drilling & Hydraulics Calculator</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #162033;
+      --border: #24324d;
+      --text: #e5edf8;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #132038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .quantum-splash-empty {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .quantum-splash-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 520px;
+      width: 100%;
+      padding: 36px 24px;
+      border-radius: 20px;
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .quantum-orbit-chart {
+      width: 96px;
+      height: 96px;
+      overflow: visible;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.35));
+    }
+    .quantum-orbit-ring-a {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: qOrbitSpinA 8s linear infinite;
+    }
+    .quantum-orbit-ring-b {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: qOrbitSpinB 11s linear infinite reverse;
+    }
+    .quantum-orbit-core {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: qCorePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes qOrbitSpinA {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes qOrbitSpinB {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes qCorePulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+    .quantum-splash-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .quantum-splash-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      border: none;
+    }
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    input, select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .result-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.95rem;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hidden { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .panel, .result-box { background: #fff; color: #000; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <section id="splashScreen" class="quantum-splash-empty">
+    <div class="quantum-splash-box">
+      <svg class="quantum-orbit-chart" viewBox="0 0 120 120" aria-label="Quantum Chart">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(56, 189, 248, 0.2)" stroke-width="1.8" />
+        <g class="quantum-orbit-ring-a">
+          <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="#38bdf8" stroke-width="2.2" transform="rotate(-24 60 60)" />
+          <circle cx="102" cy="41" r="3.6" fill="#22d3ee" />
+        </g>
+        <g class="quantum-orbit-ring-b">
+          <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="#a855f7" stroke-width="1.9" transform="rotate(36 60 60)" />
+          <circle cx="23" cy="82" r="3.4" fill="#f59e0b" />
+        </g>
+        <polyline
+          fill="none"
+          stroke="#22d3ee"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          points="26,68 40,52 52,72 65,44 79,65 94,50"
+        />
+        <circle class="quantum-orbit-core" cx="60" cy="60" r="5" fill="#38bdf8" />
+      </svg>
+      <div class="quantum-splash-title">Quantum Oilfield</div>
+      <p class="quantum-splash-sub">Drilling Formulas, Well Planning, Hydraulics &amp; Reporting</p>
+      <button id="enterAppBtn" class="btn btn-primary" type="button">Launch Workspace</button>
+    </div>
+  </section>
+
+  <main id="mainApp" class="app-shell hidden">
+    <header class="topbar no-print">
+      <div class="brand">Quantum Oilfield</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="window.print()">Generate Report (PDF)</button>
+        <button class="btn" id="backSplashBtn" type="button">Splash</button>
+      </div>
+    </header>
+
+    <nav class="tabs no-print" aria-label="Modules">
+      <button class="tab-btn active" data-tab="formula" type="button">Formula</button>
+      <button class="tab-btn" data-tab="well" type="button">Well planning</button>
+      <button class="tab-btn" data-tab="hydraulics" type="button">Hydraulics</button>
+      <button class="tab-btn" data-tab="history" type="button">History</button>
+    </nav>
+
+    <section id="tab-formula" class="panel">
+      <h2 style="margin-bottom:12px;">Hydrostatic Pressure &amp; Kill Mud Weight</h2>
+      <div class="grid">
+        <label>Mud Weight (ppg)
+          <input id="mwInput" type="number" step="0.1" value="10.5" />
+        </label>
+        <label>True Vertical Depth TVD (ft)
+          <input id="tvdInput" type="number" step="10" value="10000" />
+        </label>
+        <label>SIDPP (psi)
+          <input id="sidppInput" type="number" step="10" value="450" />
+        </label>
+      </div>
+      <button id="calcFormulaBtn" class="btn btn-primary no-print" type="button">Calculate</button>
+      <div id="formulaResult" class="result-box" style="margin-top:14px;">
+        Hydrostatic Pressure: 5,460.0 psi | Kill Mud Weight (KMW): 11.4 ppg
+      </div>
+    </section>
+
+    <section id="tab-well" class="panel hidden">
+      <h2 style="margin-bottom:12px;">Well Planning — Annular &amp; String Capacities</h2>
+      <div class="grid">
+        <label>Hole / Casing ID (in)
+          <input id="holeIdInput" type="number" step="0.01" value="8.5" />
+        </label>
+        <label>Drill Pipe OD (in)
+          <input id="dpOdInput" type="number" step="0.01" value="5.0" />
+        </label>
+        <label>Interval Length (ft)
+          <input id="lenInput" type="number" step="10" value="2000" />
+        </label>
+      </div>
+      <button id="calcWellBtn" class="btn btn-primary no-print" type="button">Calculate Volumes</button>
+      <div id="wellResult" class="result-box" style="margin-top:14px;">
+        Annular Capacity: 0.0497 bbl/ft | Annular Volume: 99.4 bbl
+      </div>
+    </section>
+
+    <section id="tab-hydraulics" class="panel hidden">
+      <h2 style="margin-bottom:12px;">Hydraulics &amp; Equivalent Circulating Density (ECD)</h2>
+      <div class="grid">
+        <label>Base Mud Weight (ppg)
+          <input id="ecdMwInput" type="number" step="0.1" value="11.2" />
+        </label>
+        <label>Annular Pressure Loss APL (psi)
+          <input id="aplInput" type="number" step="5" value="220" />
+        </label>
+        <label>TVD (ft)
+          <input id="ecdTvdInput" type="number" step="10" value="10500" />
+        </label>
+      </div>
+      <button id="calcHydBtn" class="btn btn-primary no-print" type="button">Calculate ECD</button>
+      <div id="hydResult" class="result-box" style="margin-top:14px;">
+        Equivalent Circulating Density (ECD): 11.60 ppg
+      </div>
+    </section>
+
+    <section id="tab-history" class="panel hidden">
+      <h2 style="margin-bottom:12px;">Calculation History</h2>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const splash = document.getElementById('splashScreen');
+    const mainApp = document.getElementById('mainApp');
+    const historyKey = 'quantum_oilfield_history_v1';
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(historyKey) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function pushHistory(entry) {
+      const items = loadHistory();
+      items.unshift({ time: new Date().toLocaleTimeString(), text: entry });
+      localStorage.setItem(historyKey, JSON.stringify(items.slice(0, 30)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const items = loadHistory();
+      if (!items.length) {
+        list.innerHTML = '<div class="history-item"><span>No calculations saved yet.</span></div>';
+        return;
+      }
+      list.innerHTML = items.map(i => `<div class="history-item"><span>${i.text}</span><span>${i.time}</span></div>`).join('');
+    }
+
+    document.getElementById('enterAppBtn').addEventListener('click', () => {
+      splash.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+    });
+
+    document.getElementById('backSplashBtn').addEventListener('click', () => {
+      mainApp.classList.add('hidden');
+      splash.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['formula', 'well', 'hydraulics', 'history'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== target);
+        });
+      });
+    });
+
+    document.getElementById('calcFormulaBtn').addEventListener('click', () => {
+      const mw = parseFloat(document.getElementById('mwInput').value) || 0;
+      const tvd = parseFloat(document.getElementById('tvdInput').value) || 0;
+      const sidpp = parseFloat(document.getElementById('sidppInput').value) || 0;
+      const hp = 0.052 * mw * tvd;
+      const kmw = tvd > 0 ? mw + sidpp / (0.052 * tvd) : mw;
+      const text = `Hydrostatic Pressure: ${hp.toFixed(1)} psi | Kill Mud Weight (KMW): ${kmw.toFixed(2)} ppg`;
+      document.getElementById('formulaResult').textContent = text;
+      pushHistory(text);
+    });
+
+    document.getElementById('calcWellBtn').addEventListener('click', () => {
+      const id = parseFloat(document.getElementById('holeIdInput').value) || 0;
+      const od = parseFloat(document.getElementById('dpOdInput').value) || 0;
+      const len = parseFloat(document.getElementById('lenInput').value) || 0;
+      const cap = Math.max(0, (id * id - od * od) / 1029.4);
+      const vol = cap * len;
+      const text = `Annular Capacity: ${cap.toFixed(4)} bbl/ft | Annular Volume: ${vol.toFixed(1)} bbl`;
+      document.getElementById('wellResult').textContent = text;
+      pushHistory(text);
+    });
+
+    document.getElementById('calcHydBtn').addEventListener('click', () => {
+      const mw = parseFloat(document.getElementById('ecdMwInput').value) || 0;
+      const apl = parseFloat(document.getElementById('aplInput').value) || 0;
+      const tvd = parseFloat(document.getElementById('ecdTvdInput').value) || 0;
+      const ecd = tvd > 0 ? mw + apl / (0.052 * tvd) : mw;
+      const text = `Equivalent Circulating Density (ECD): ${ecd.toFixed(2)} ppg`;
+      document.getElementById('hydResult').textContent = text;
+      pushHistory(text);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
