@@ -3715,39 +3715,41 @@
       function syncThemeLabels() {
         const lang = (typeof currentLang !== 'undefined' && THEME_META.sage_dark[currentLang]) ? currentLang : 'ru';
         if (switcherLabelEl) {
-          switcherLabelEl.textContent = lang === 'en' ? 'Color Theme' : (lang === 'ar' ? 'الألوان' : 'Цветовая гамма');
+          switcherLabelEl.textContent = lang === 'en' ? 'Theme' : (lang === 'ar' ? 'السمة' : 'Тема / Цвет');
         }
-        swatchBtns.forEach(btn => {
-          const tid = btn.dataset.theme;
-          const labelSpan = document.getElementById('themeName_' + tid);
-          if (labelSpan && THEME_META[tid]) {
-            labelSpan.textContent = THEME_META[tid][lang] || THEME_META[tid].ru;
-          }
-          btn.classList.toggle('active', tid === activeTheme);
+        Object.keys(THEME_META).forEach(key => {
+          const el = document.getElementById('themeName_' + key);
+          if (el) el.textContent = THEME_META[key][lang] || THEME_META[key].ru;
         });
         if (activeNameEl) {
           if (activeTheme && THEME_META[activeTheme]) {
             activeNameEl.textContent = THEME_META[activeTheme][lang] || THEME_META[activeTheme].ru;
           } else {
-            activeNameEl.textContent = lang === 'en' ? 'Default' : (lang === 'ar' ? 'افتراضي' : 'Базовая');
+            activeNameEl.textContent = lang === 'en' ? 'Default' : (lang === 'ar' ? 'افتراضي' : 'По умолчанию');
           }
         }
       }
 
-      function applyTheme(themeKey) {
+      function applySoftTheme(themeKey, persist = true) {
         if (themeKey && THEME_META[themeKey]) {
           activeTheme = themeKey;
           document.documentElement.setAttribute('data-theme', themeKey);
-          localStorage.setItem(THEME_STORAGE_KEY, themeKey);
           const metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) metaTheme.setAttribute('content', THEME_META[themeKey].metaBg);
+          if (persist) {
+            try { localStorage.setItem(THEME_STORAGE_KEY, themeKey); } catch (_) {}
+          }
         } else {
           activeTheme = '';
           document.documentElement.removeAttribute('data-theme');
-          localStorage.removeItem(THEME_STORAGE_KEY);
-          const metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
+          if (persist) {
+            try { localStorage.removeItem(THEME_STORAGE_KEY); } catch (_) {}
+          }
         }
+
+        swatchBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === activeTheme);
+        });
         syncThemeLabels();
       }
 
@@ -3766,11 +3768,11 @@
 
       swatchBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          const tid = btn.dataset.theme;
-          if (activeTheme === tid) {
-            applyTheme('');
+          const chosen = btn.dataset.theme;
+          if (activeTheme === chosen) {
+            applySoftTheme('', true);
           } else {
-            applyTheme(tid);
+            applySoftTheme(chosen, true);
           }
           setPanelOpen(false);
         });
@@ -3784,16 +3786,63 @@
         };
       }
 
-      if (activeTheme) {
-        document.documentElement.setAttribute('data-theme', activeTheme);
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme && THEME_META[activeTheme]) {
-          metaTheme.setAttribute('content', THEME_META[activeTheme].metaBg);
-        }
-      }
-      syncThemeLabels();
+      applySoftTheme(activeTheme, false);
+      setPanelOpen(false);
     })();
+  </script>
 
+  <script>
+    (function initMobileBackToHome() {
+      const BACK_TRAP_STATE = { quantumBackHome: true, ts: Date.now() };
+
+      function ensureBackTrapEntry() {
+        try {
+          if (!window.history.state || !window.history.state.quantumBackHome) {
+            window.history.pushState(BACK_TRAP_STATE, '', window.location.href);
+          }
+        } catch (_) {}
+      }
+
+      function returnToDesktopHomeScreen() {
+        const langDrawer = document.getElementById('langDrawer');
+        if (langDrawer && langDrawer.classList.contains('open')) {
+          langDrawer.classList.remove('open');
+          langDrawer.setAttribute('aria-hidden', 'true');
+        }
+        const guideModal = document.getElementById('guideModal');
+        if (guideModal && guideModal.classList.contains('open')) {
+          guideModal.classList.remove('open');
+          guideModal.setAttribute('aria-hidden', 'true');
+          if (typeof activeGuideId !== 'undefined') activeGuideId = null;
+        }
+        const wpModal = document.getElementById('wellPlanningModal');
+        if (wpModal && wpModal.classList.contains('open')) {
+          wpModal.classList.remove('open');
+          wpModal.setAttribute('aria-hidden', 'true');
+        }
+        const hydModal = document.getElementById('hydraulicsModal');
+        if (hydModal && hydModal.classList.contains('open')) {
+          hydModal.classList.remove('open');
+          hydModal.setAttribute('aria-hidden', 'true');
+        }
+
+        if (typeof activeTab !== 'undefined') {
+          activeTab = null;
+        }
+        if (typeof render === 'function') {
+          render();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      window.addEventListener('DOMContentLoaded', ensureBackTrapEntry);
+      window.addEventListener('load', ensureBackTrapEntry);
+
+      window.addEventListener('popstate', function () {
+        returnToDesktopHomeScreen();
+        ensureBackTrapEntry();
+      });
+    })();
   </script>
 </body>
 </html>
