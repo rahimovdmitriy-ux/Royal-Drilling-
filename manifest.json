@@ -1,7 +1,7 @@
 {
   "name": "Drilling Calculator (API)",
   "short_name": "DrillCalc API",
-  "description": "Drilling engineering calculations (API) with offline cache & history",
+  "description": "Drilling engineering calculator with API units, Well Planning, Hydraulics and Unified Drill String / BHA reference",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
