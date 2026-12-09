@@ -309,6 +309,136 @@
       color: var(--accent-2);
       letter-spacing: 0.04em;
     }
+
+    /* Soft / Gentle Theme Palette Switcher (above language buttons in drawer) */
+    .theme-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .theme-toggle-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--accent);
+    }
+    .theme-palette-panel {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+    .theme-palette-panel.open {
+      display: flex;
+    }
+    .theme-swatch-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: start;
+    }
+    .theme-swatch-btn.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+    }
+
+    /* 1. Салотово темный (soft dark sage-olive) */
+    :root[data-theme="sage_dark"] {
+      --bg: #111815;
+      --surface: #17211c;
+      --card: #202e27;
+      --card-border: #344a3f;
+      --accent: #9dc8a6;
+      --accent-2: #d8c78e;
+      --ok: #8fd1a3;
+      --text: #eef4f0;
+      --muted: #9eb3a8;
+    }
+
+    /* 2. Красно темный (soft dark wine-rose) */
+    :root[data-theme="crimson_dark"] {
+      --bg: #1a1114;
+      --surface: #24171b;
+      --card: #301f24;
+      --card-border: #4d323a;
+      --accent: #e09aa8;
+      --accent-2: #e3b896;
+      --ok: #9ad1b4;
+      --text: #f7eff1;
+      --muted: #b89fa6;
+    }
+
+    /* 3. Желток (soft warm yolk-cream) */
+    :root[data-theme="yolk_soft"] {
+      --bg: #f8f2dc;
+      --surface: #fcf8e8;
+      --card: #fffdf4;
+      --card-border: #e5d8a8;
+      --accent: #c9962b;
+      --accent-2: #b86b35;
+      --ok: #3f8f6b;
+      --text: #2c2514;
+      --muted: #756847;
+    }
+
+    /* 4. Сине розово (soft powder blue & blush rose) */
+    :root[data-theme="blue_pink"] {
+      --bg: #eef3fb;
+      --surface: #f6f8fd;
+      --card: #ffffff;
+      --card-border: #d5deef;
+      --accent: #7aa2d8;
+      --accent-2: #d696ad;
+      --ok: #4d9484;
+      --text: #222b3d;
+      --muted: #68758f;
+    }
+
+    /* 5. Бело серый (soft off-white & cool grey) */
+    :root[data-theme="white_grey"] {
+      --bg: #f1f3f5;
+      --surface: #f8f9fa;
+      --card: #ffffff;
+      --card-border: #d8dee4;
+      --accent: #6c7a89;
+      --accent-2: #8c7a6b;
+      --ok: #46826b;
+      --text: #23272d;
+      --muted: #6c757d;
+    }
+
   </style>
 </head>
 <body>
@@ -582,6 +712,52 @@
       <div class="drawer-head">
         <h2 class="drawer-title" id="drawerTitle">Язык / Language</h2>
         <button type="button" class="drawer-close" id="closeLangDrawerBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="theme-group">
+        <button type="button" class="theme-toggle-btn" id="themeSwitcherBtn" aria-expanded="false" aria-controls="themePalettePanel">
+          <span id="themeSwitcherLabel">Цвет / Theme</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span id="themeActiveName" style="font-size:11px;color:var(--muted);">Default</span>
+            <span id="themeSwitcherArrow">▾</span>
+          </span>
+        </button>
+        <div class="theme-palette-panel" id="themePalettePanel">
+          <button type="button" class="theme-swatch-btn" data-theme="sage_dark">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="theme-dot" style="background:#9dc8a6;"></span>
+              <span id="themeName_sage_dark">Салотово темный</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--muted);">Sage</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="crimson_dark">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="theme-dot" style="background:#e09aa8;"></span>
+              <span id="themeName_crimson_dark">Красно темный</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--muted);">Rose</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="yolk_soft">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="theme-dot" style="background:#e6be5a;"></span>
+              <span id="themeName_yolk_soft">Желток</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--muted);">Yolk</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="blue_pink">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="theme-dot" style="background:linear-gradient(135deg,#7aa2d8 50%,#d696ad 50%);"></span>
+              <span id="themeName_blue_pink">Сине розово</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--muted);">Sky/Rose</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme="white_grey">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="theme-dot" style="background:#cfd6de;"></span>
+              <span id="themeName_white_grey">Бело серый</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--muted);">Grey</span>
+          </button>
+        </div>
       </div>
       <p class="drawer-subtitle" id="drawerSubtitle">Выберите язык интерфейса:</p>
       <div class="lang-list">
@@ -3489,6 +3665,135 @@
     });
 
     localizeHydraulicsChrome();
+
+    (function initSoftThemeSwitcher() {
+      const THEME_STORAGE_KEY = 'quantum_soft_theme_v1';
+      const THEME_META = {
+        sage_dark: {
+          ru: 'Салотово темный',
+          en: 'Soft Sage Dark',
+          ar: 'أخضر زيتوني داكن ناعم',
+          metaBg: '#111815'
+        },
+        crimson_dark: {
+          ru: 'Красно темный',
+          en: 'Soft Crimson Dark',
+          ar: 'عنابي داكن ناعم',
+          metaBg: '#1a1114'
+        },
+        yolk_soft: {
+          ru: 'Желток',
+          en: 'Soft Yolk',
+          ar: 'أصفر دافئ ناعم',
+          metaBg: '#f8f2dc'
+        },
+        blue_pink: {
+          ru: 'Сине розово',
+          en: 'Soft Blue & Pink',
+          ar: 'أزرق ووردي ناعم',
+          metaBg: '#eef3fb'
+        },
+        white_grey: {
+          ru: 'Бело серый',
+          en: 'Soft White & Grey',
+          ar: 'أبيض ورمادي ناعم',
+          metaBg: '#f1f3f5'
+        }
+      };
+
+      const toggleBtn = document.getElementById('themeSwitcherBtn');
+      const panelEl = document.getElementById('themePalettePanel');
+      const arrowEl = document.getElementById('themeSwitcherArrow');
+      const activeNameEl = document.getElementById('themeActiveName');
+      const switcherLabelEl = document.getElementById('themeSwitcherLabel');
+      const swatchBtns = Array.from(document.querySelectorAll('.theme-swatch-btn'));
+
+      let isOpen = false;
+      let activeTheme = localStorage.getItem(THEME_STORAGE_KEY) || '';
+      if (activeTheme && !THEME_META[activeTheme]) activeTheme = '';
+
+      function syncThemeLabels() {
+        const lang = (typeof currentLang !== 'undefined' && THEME_META.sage_dark[currentLang]) ? currentLang : 'ru';
+        if (switcherLabelEl) {
+          switcherLabelEl.textContent = lang === 'en' ? 'Color Theme' : (lang === 'ar' ? 'الألوان' : 'Цветовая гамма');
+        }
+        swatchBtns.forEach(btn => {
+          const tid = btn.dataset.theme;
+          const labelSpan = document.getElementById('themeName_' + tid);
+          if (labelSpan && THEME_META[tid]) {
+            labelSpan.textContent = THEME_META[tid][lang] || THEME_META[tid].ru;
+          }
+          btn.classList.toggle('active', tid === activeTheme);
+        });
+        if (activeNameEl) {
+          if (activeTheme && THEME_META[activeTheme]) {
+            activeNameEl.textContent = THEME_META[activeTheme][lang] || THEME_META[activeTheme].ru;
+          } else {
+            activeNameEl.textContent = lang === 'en' ? 'Default' : (lang === 'ar' ? 'افتراضي' : 'Базовая');
+          }
+        }
+      }
+
+      function applyTheme(themeKey) {
+        if (themeKey && THEME_META[themeKey]) {
+          activeTheme = themeKey;
+          document.documentElement.setAttribute('data-theme', themeKey);
+          localStorage.setItem(THEME_STORAGE_KEY, themeKey);
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', THEME_META[themeKey].metaBg);
+        } else {
+          activeTheme = '';
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.removeItem(THEME_STORAGE_KEY);
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
+        }
+        syncThemeLabels();
+      }
+
+      function setPanelOpen(nextOpen) {
+        isOpen = Boolean(nextOpen);
+        if (panelEl) panelEl.classList.toggle('open', isOpen);
+        if (arrowEl) arrowEl.textContent = isOpen ? '▴' : '▾';
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          setPanelOpen(!isOpen);
+        });
+      }
+
+      swatchBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.theme;
+          if (activeTheme === tid) {
+            applyTheme('');
+          } else {
+            applyTheme(tid);
+          }
+          setPanelOpen(false);
+        });
+      });
+
+      if (typeof applyDocumentLanguage === 'function') {
+        const prevApplyLang = applyDocumentLanguage;
+        applyDocumentLanguage = function() {
+          prevApplyLang();
+          syncThemeLabels();
+        };
+      }
+
+      if (activeTheme) {
+        document.documentElement.setAttribute('data-theme', activeTheme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme && THEME_META[activeTheme]) {
+          metaTheme.setAttribute('content', THEME_META[activeTheme].metaBg);
+        }
+      }
+      syncThemeLabels();
+    })();
+
   </script>
 </body>
 </html>
