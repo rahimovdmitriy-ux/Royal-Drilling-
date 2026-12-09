@@ -439,6 +439,100 @@
       --muted: #6c757d;
     }
 
+    .bha-collapse-box {
+      grid-column: 1 / -1;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: rgba(11, 17, 32, 0.45);
+      overflow: hidden;
+    }
+    .bha-collapse-toggle {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: none;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: start;
+    }
+    .bha-collapse-toggle:hover {
+      background: var(--card);
+    }
+    .bha-collapse-meta {
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .bha-collapse-panel {
+      display: none;
+      padding: 10px;
+      border-top: 1px solid var(--card-border);
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bha-collapse-panel.open {
+      display: flex;
+    }
+    .bha-20-wrap {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .bha-20-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .bha-slot-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1.15fr 0.72fr;
+      gap: 6px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 9px;
+      padding: 6px;
+    }
+    @media (max-width: 560px) {
+      .bha-slot-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .bha-auto-size {
+      background: var(--surface);
+      color: var(--accent-2);
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      min-height: 31px;
+      display: flex;
+      align-items: center;
+      direction: ltr;
+      unicode-bidi: isolate;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+
   </style>
 </head>
 <body>
@@ -2984,127 +3078,12 @@
 
     const HYD_REF = {
       casings: [
-        { label: '4 1/2 in. (ID 4.09 in., 9.5 lb/ft)', id: 4.09 },
-        { label: '4 1/2 in. (ID 4.052 in., 10.5 lb/ft)', id: 4.052 },
-        { label: '4 1/2 in. (ID 4 in., 11.6 lb/ft)', id: 4 },
-        { label: '4 1/2 in. (ID 3.92 in., 13.5 lb/ft)', id: 3.92 },
-        { label: '4 1/2 in. (ID 3.826 in., 15.1 lb/ft)', id: 3.826 },
-        { label: '5 in. (ID 4.56 in., 11.5 lb/ft)', id: 4.56 },
-        { label: '5 in. (ID 4.494 in., 13 lb/ft)', id: 4.494 },
-        { label: '5 in. (ID 4.408 in., 15 lb/ft)', id: 4.408 },
-        { label: '5 in. (ID 4.276 in., 18 lb/ft)', id: 4.276 },
-        { label: '5 in. (ID 4.126 in., 21.4 lb/ft)', id: 4.126 },
-        { label: '5 in. (ID 4.044 in., 23.2 lb/ft)', id: 4.044 },
-        { label: '5 in. (ID 4 in., 24.1 lb/ft)', id: 4 },
-        { label: '5 1/2 in. (ID 4.95 in., 15.5 lb/ft)', id: 4.95 },
-        { label: '5 1/2 in. (ID 4.892 in., 17 lb/ft)', id: 4.892 },
-        { label: '5 1/2 in. (ID 4.778 in., 20 lb/ft)', id: 4.778 },
-        { label: '5 1/2 in. (ID 4.67 in., 23 lb/ft)', id: 4.67 },
-        { label: '5 1/2 in. (ID 4.548 in., 26 lb/ft)', id: 4.548 },
-        { label: '5 1/2 in. (ID 4.5 in., 26.8 lb/ft)', id: 4.5 },
-        { label: '5 1/2 in. (ID 4.376 in., 29.7 lb/ft)', id: 4.376 },
-        { label: '5 1/2 in. (ID 4.25 in., 32.6 lb/ft)', id: 4.25 },
-        { label: '5 1/2 in. (ID 4.126 in., 35.3 lb/ft)', id: 4.126 },
-        { label: '5 1/2 in. (ID 4 in., 38 lb/ft)', id: 4 },
-        { label: '5 1/2 in. (ID 3.876 in., 40.5 lb/ft)', id: 3.876 },
-        { label: '5 1/2 in. (ID 3.75 in., 43.1 lb/ft)', id: 3.75 },
-        { label: '5 5/8 in. (ID 4.671 in., 26.7 lb/ft)', id: 4.671 },
-        { label: '5 3/4 in. (ID 5.198 in., 16.5 lb/ft)', id: 5.198 },
-        { label: '5 3/4 in. (ID 5.142 in., 18.1 lb/ft)', id: 5.142 },
-        { label: '5 3/4 in. (ID 5.08 in., 19.7 lb/ft)', id: 5.08 },
-        { label: '5 3/4 in. (ID 5 in., 21.8 lb/ft)', id: 5 },
-        { label: '5 3/4 in. (ID 4.91 in., 24.2 lb/ft)', id: 4.91 },
-        { label: '6 5/8 in. (ID 6.049 in., 20 lb/ft)', id: 6.049 },
-        { label: '6 5/8 in. (ID 5.921 in., 24 lb/ft)', id: 5.921 },
-        { label: '6 5/8 in. (ID 5.791 in., 28 lb/ft)', id: 5.791 },
-        { label: '6 5/8 in. (ID 5.675 in., 32 lb/ft)', id: 5.675 },
-        { label: '7 in. (ID 6.456 in., 20 lb/ft)', id: 6.456 },
-        { label: '7 in. (ID 6.366 in., 23 lb/ft)', id: 6.366 },
-        { label: '7 in. (ID 6.276 in., 26 lb/ft)', id: 6.276 },
-        { label: '7 in. (ID 6.184 in., 29 lb/ft)', id: 6.184 },
-        { label: '7 in. (ID 6.094 in., 32 lb/ft)', id: 6.094 },
-        { label: '7 in. (ID 6.004 in., 35 lb/ft)', id: 6.004 },
-        { label: '7 in. (ID 5.92 in., 38 lb/ft)', id: 5.92 },
-        { label: '7 in. (ID 5.82 in., 41 lb/ft)', id: 5.82 },
-        { label: '7 in. (ID 5.75 in., 42.7 lb/ft)', id: 5.75 },
-        { label: '7 in. (ID 5.626 in., 46.4 lb/ft)', id: 5.626 },
-        { label: '7 in. (ID 5.5 in., 50.1 lb/ft)', id: 5.5 },
-        { label: '7 in. (ID 5.376 in., 53.6 lb/ft)', id: 5.376 },
-        { label: '7 in. (ID 5.25 in., 57.1 lb/ft)', id: 5.25 },
-        { label: '7 5/8 in. (ID 7.025 in., 24 lb/ft)', id: 7.025 },
-        { label: '7 5/8 in. (ID 6.969 in., 26.4 lb/ft)', id: 6.969 },
-        { label: '7 5/8 in. (ID 6.875 in., 29.7 lb/ft)', id: 6.875 },
-        { label: '7 5/8 in. (ID 6.765 in., 33.7 lb/ft)', id: 6.765 },
-        { label: '7 5/8 in. (ID 6.625 in., 39 lb/ft)', id: 6.625 },
-        { label: '7 5/8 in. (ID 6.501 in., 42.8 lb/ft)', id: 6.501 },
-        { label: '7 5/8 in. (ID 6.435 in., 45.3 lb/ft)', id: 6.435 },
-        { label: '7 5/8 in. (ID 6.375 in., 47.1 lb/ft)', id: 6.375 },
-        { label: '7 5/8 in. (ID 6.251 in., 51.2 lb/ft)', id: 6.251 },
-        { label: '7 5/8 in. (ID 6.125 in., 55.3 lb/ft)', id: 6.125 },
-        { label: '7 3/4 in. (ID 6.56 in., 46.1 lb/ft)', id: 6.56 },
-        { label: '8 5/8 in. (ID 8.097 in., 24 lb/ft)', id: 8.097 },
-        { label: '8 5/8 in. (ID 8.017 in., 28 lb/ft)', id: 8.017 },
-        { label: '8 5/8 in. (ID 7.921 in., 32 lb/ft)', id: 7.921 },
-        { label: '8 5/8 in. (ID 7.825 in., 36 lb/ft)', id: 7.825 },
-        { label: '8 5/8 in. (ID 7.725 in., 40 lb/ft)', id: 7.725 },
-        { label: '8 5/8 in. (ID 7.625 in., 44 lb/ft)', id: 7.625 },
-        { label: '8 5/8 in. (ID 7.511 in., 49 lb/ft)', id: 7.511 },
-        { label: '9 5/8 in. (ID 9.001 in., 32.3 lb/ft)', id: 9.001 },
-        { label: '9 5/8 in. (ID 8.921 in., 36 lb/ft)', id: 8.921 },
-        { label: '9 5/8 in. (ID 8.835 in., 40 lb/ft)', id: 8.835 },
-        { label: '9 5/8 in. (ID 8.755 in., 43.5 lb/ft)', id: 8.755 },
-        { label: '9 5/8 in. (ID 8.681 in., 47 lb/ft)', id: 8.681 },
-        { label: '9 5/8 in. (ID 8.535 in., 53.5 lb/ft)', id: 8.535 },
-        { label: '9 5/8 in. (ID 8.435 in., 58.4 lb/ft)', id: 8.435 },
-        { label: '9 5/8 in. (ID 8.407 in., 59.4 lb/ft)', id: 8.407 },
-        { label: '9 5/8 in. (ID 8.281 in., 64.9 lb/ft)', id: 8.281 },
-        { label: '9 5/8 in. (ID 8.157 in., 70.3 lb/ft)', id: 8.157 },
-        { label: '9 5/8 in. (ID 8.031 in., 75.6 lb/ft)', id: 8.031 },
-        { label: '9 3/4 in. (ID 8.56 in., 59.2 lb/ft)', id: 8.56 },
-        { label: '9 7/8 in. (ID 8.625 in., 62.8 lb/ft)', id: 8.625 },
-        { label: '10 3/4 in. (ID 10.192 in., 32.75 lb/ft)', id: 10.192 },
-        { label: '10 3/4 in. (ID 10.05 in., 40.5 lb/ft)', id: 10.05 },
-        { label: '10 3/4 in. (ID 9.95 in., 45.5 lb/ft)', id: 9.95 },
-        { label: '10 3/4 in. (ID 9.85 in., 51 lb/ft)', id: 9.85 },
-        { label: '10 3/4 in. (ID 9.76 in., 55.5 lb/ft)', id: 9.76 },
-        { label: '10 3/4 in. (ID 9.66 in., 60.7 lb/ft)', id: 9.66 },
-        { label: '10 3/4 in. (ID 9.56 in., 65.7 lb/ft)', id: 9.56 },
-        { label: '10 3/4 in. (ID 9.45 in., 71.1 lb/ft)', id: 9.45 },
-        { label: '10 3/4 in. (ID 9.406 in., 73.2 lb/ft)', id: 9.406 },
-        { label: '10 3/4 in. (ID 9.282 in., 79.2 lb/ft)', id: 9.282 },
-        { label: '10 3/4 in. (ID 9.156 in., 85.3 lb/ft)', id: 9.156 },
-        { label: '11 3/4 in. (ID 11.084 in., 42 lb/ft)', id: 11.084 },
-        { label: '11 3/4 in. (ID 11 in., 47 lb/ft)', id: 11 },
-        { label: '11 3/4 in. (ID 10.88 in., 54 lb/ft)', id: 10.88 },
-        { label: '11 3/4 in. (ID 10.772 in., 60 lb/ft)', id: 10.772 },
-        { label: '11 3/4 in. (ID 10.682 in., 65 lb/ft)', id: 10.682 },
-        { label: '11 3/4 in. (ID 10.586 in., 71 lb/ft)', id: 10.586 },
-        { label: '11 7/8 in. (ID 10.711 in., 71.8 lb/ft)', id: 10.711 },
-        { label: '11 7/8 in. (ID 10.586 in., 71 lb/ft)', id: 10.586 },
-        { label: '13 3/8 in. (ID 12.715 in., 48 lb/ft)', id: 12.715 },
-        { label: '13 3/8 in. (ID 12.615 in., 54.5 lb/ft)', id: 12.615 },
-        { label: '13 3/8 in. (ID 12.515 in., 61 lb/ft)', id: 12.515 },
-        { label: '13 3/8 in. (ID 12.415 in., 68 lb/ft)', id: 12.415 },
-        { label: '13 3/8 in. (ID 12.347 in., 72 lb/ft)', id: 12.347 },
-        { label: '13 3/8 in. (ID 12.215 in., 80.7 lb/ft)', id: 12.215 },
-        { label: '13 3/8 in. (ID 12.125 in., 86 lb/ft)', id: 12.125 },
-        { label: '13 1/2 in. (ID 12.34 in., 81.4 lb/ft)', id: 12.34 },
-        { label: '13 5/8 in. (ID 12.375 in., 88.2 lb/ft)', id: 12.375 },
-        { label: '16 in. (ID 15.25 in., 65 lb/ft)', id: 15.25 },
-        { label: '16 in. (ID 15.124 in., 75 lb/ft)', id: 15.124 },
-        { label: '16 in. (ID 15.01 in., 84 lb/ft)', id: 15.01 },
-        { label: '16 in. (ID 14.868 in., 95 lb/ft)', id: 14.868 },
-        { label: '16 in. (ID 14.85 in., 97 lb/ft)', id: 14.85 },
-        { label: '16 in. (ID 14.688 in., 109 lb/ft)', id: 14.688 },
-        { label: '16 in. (ID 14.57 in., 118 lb/ft)', id: 14.57 },
-        { label: '18 5/8 in. (ID 17.755 in., 87.5 lb/ft)', id: 17.755 },
-        { label: '18 5/8 in. (ID 17.689 in., 94.5 lb/ft)', id: 17.689 },
-        { label: '18 5/8 in. (ID 17.563 in., 106 lb/ft)', id: 17.563 },
-        { label: '18 5/8 in. (ID 17.439 in., 117.5 lb/ft)', id: 17.439 },
-        { label: '20 in. (ID 19.124 in., 94 lb/ft)', id: 19.124 },
-        { label: '20 in. (ID 19 in., 106.5 lb/ft)', id: 19 },
-        { label: '20 in. (ID 18.73 in., 133 lb/ft)', id: 18.73 },
-        { label: '20 in. (ID 18.376 in., 169 lb/ft)', id: 18.376 }
+        { label: '13 3/8 in. (ID 12.615 in., 68 lb/ft)', id: 12.615 },
+        { label: '13 3/8 in. (ID 12.715 in., 61 lb/ft)', id: 12.715 },
+        { label: '13 3/8 in. (ID 12.515 in., 72 lb/ft)', id: 12.515 },
+        { label: '9 5/8 in. (ID 8.681 in., 53.5 lb/ft)', id: 8.681 },
+        { label: '9 5/8 in. (ID 8.835 in., 47 lb/ft)', id: 8.835 },
+        { label: '7 in. (ID 6.184 in., 29 lb/ft)', id: 6.184 }
       ],
       holes: [12.25, 17.5, 14.75, 10.625, 9.875, 8.5, 6.125],
       dps: [
@@ -3125,7 +3104,230 @@
         { label: '8.25 in. OD / 4.125 in. ID (140 lb/ft)', od: 8.25, id: 4.125, w: 140 },
         { label: '6.5 in. OD / 2.8125 in. ID (91 lb/ft)', od: 6.5, id: 2.8125, w: 91 }
       ],
-      seplC: [0.15, 0.22, 0.36, 1.0]
+      seplC: [0.15, 0.22, 0.36, 1.0],
+      unifiedItems: [
+        { label: "2 3/8 in. (ID 1.815 in., 6.65 lb/ft)", od: 2.375, id: 1.815, w: 6.65, sizeText: "OD 2.375 in. / ID 1.815 in. (6.65 lb/ft)" },
+        { label: "2 7/8 in. (ID 2.151 in., 10.4 lb/ft)", od: 2.875, id: 2.151, w: 10.4, sizeText: "OD 2.875 in. / ID 2.151 in. (10.4 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.992 in., 9.5 lb/ft)", od: 3.5, id: 2.992, w: 9.5, sizeText: "OD 3.5 in. / ID 2.992 in. (9.5 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.764 in., 13.3 lb/ft)", od: 3.5, id: 2.764, w: 13.3, sizeText: "OD 3.5 in. / ID 2.764 in. (13.3 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.602 in., 15.5 lb/ft)", od: 3.5, id: 2.602, w: 15.5, sizeText: "OD 3.5 in. / ID 2.602 in. (15.5 lb/ft)" },
+        { label: "4 in. (ID 3.34 in., 14 lb/ft)", od: 4.0, id: 3.34, w: 14.0, sizeText: "OD 4 in. / ID 3.34 in. (14 lb/ft)" },
+        { label: "4 1/2 in. (ID 3.826 in., 16.6 lb/ft)", od: 4.5, id: 3.826, w: 16.6, sizeText: "OD 4.5 in. / ID 3.826 in. (16.6 lb/ft)" },
+        { label: "4 1/2 in. (ID 3.64 in., 20 lb/ft)", od: 4.5, id: 3.64, w: 20.0, sizeText: "OD 4.5 in. / ID 3.64 in. (20 lb/ft)" },
+        { label: "5 in. (ID 4.276 in., 19.5 lb/ft)", od: 5.0, id: 4.276, w: 19.5, sizeText: "OD 5 in. / ID 4.276 in. (19.5 lb/ft)" },
+        { label: "5 in. (ID 4 in., 25.6 lb/ft)", od: 5.0, id: 4.0, w: 25.6, sizeText: "OD 5 in. / ID 4 in. (25.6 lb/ft)" },
+        { label: "5 1/2 in. (ID 4.778 in., 21.9 lb/ft)", od: 5.5, id: 4.778, w: 21.9, sizeText: "OD 5.5 in. / ID 4.778 in. (21.9 lb/ft)" },
+        { label: "5 1/2 in. (ID 4.67 in., 24.7 lb/ft)", od: 5.5, id: 4.67, w: 24.7, sizeText: "OD 5.5 in. / ID 4.67 in. (24.7 lb/ft)" },
+        { label: "5 7/8 in. (ID 5.153 in., 23.4 lb/ft)", od: 5.875, id: 5.153, w: 23.4, sizeText: "OD 5.875 in. / ID 5.153 in. (23.4 lb/ft)" },
+        { label: "6 5/8 in. (ID 5.966 in., 25.2 lb/ft)", od: 6.625, id: 5.966, w: 25.2, sizeText: "OD 6.625 in. / ID 5.966 in. (25.2 lb/ft)" },
+        { label: "6 5/8 in. (ID 5.902 in., 27.7 lb/ft)", od: 6.625, id: 5.902, w: 27.7, sizeText: "OD 6.625 in. / ID 5.902 in. (27.7 lb/ft)" },
+        { label: "2 7/8 in. (ID 1.5 in., 17.26 lb/ft)", od: 2.875, id: 1.5, w: 17.26, sizeText: "OD 2.875 in. / ID 1.5 in. (17.26 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.25 in., 23.48 lb/ft)", od: 3.5, id: 2.25, w: 23.48, sizeText: "OD 3.5 in. / ID 2.25 in. (23.48 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.063 in., 25.3 lb/ft)", od: 3.5, id: 2.063, w: 25.3, sizeText: "OD 3.5 in. / ID 2.063 in. (25.3 lb/ft)" },
+        { label: "4 in. (ID 2.5 in., 29.92 lb/ft)", od: 4.0, id: 2.5, w: 29.92, sizeText: "OD 4 in. / ID 2.5 in. (29.92 lb/ft)" },
+        { label: "4 1/2 in. (ID 2.75 in., 41.45 lb/ft)", od: 4.5, id: 2.75, w: 41.45, sizeText: "OD 4.5 in. / ID 2.75 in. (41.45 lb/ft)" },
+        { label: "5 in. (ID 3 in., 50.38 lb/ft)", od: 5.0, id: 3.0, w: 50.38, sizeText: "OD 5 in. / ID 3 in. (50.38 lb/ft)" },
+        { label: "5 1/2 in. (ID 3.25 in., 61.63 lb/ft)", od: 5.5, id: 3.25, w: 61.63, sizeText: "OD 5.5 in. / ID 3.25 in. (61.63 lb/ft)" },
+        { label: "6 5/8 in. (ID 4.5 in., 71.43 lb/ft)", od: 6.625, id: 4.5, w: 71.43, sizeText: "OD 6.625 in. / ID 4.5 in. (71.43 lb/ft)" },
+        { label: "3 1/8 in. (ID 1.25 in., 22 lb/ft)", od: 3.125, id: 1.25, w: 22.0, sizeText: "OD 3.125 in. / ID 1.25 in. (22 lb/ft)" },
+        { label: "3 1/2 in. (ID 1.5 in., 27 lb/ft)", od: 3.5, id: 1.5, w: 27.0, sizeText: "OD 3.5 in. / ID 1.5 in. (27 lb/ft)" },
+        { label: "4 1/8 in. (ID 2 in., 34 lb/ft)", od: 4.125, id: 2.0, w: 34.0, sizeText: "OD 4.125 in. / ID 2 in. (34 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 47 lb/ft)", od: 4.75, id: 2.0, w: 47.0, sizeText: "OD 4.75 in. / ID 2 in. (47 lb/ft)" },
+        { label: "5 in. (ID 2.25 in., 54 lb/ft)", od: 5.0, id: 2.25, w: 54.0, sizeText: "OD 5 in. / ID 2.25 in. (54 lb/ft)" },
+        { label: "6 in. (ID 2.25 in., 83 lb/ft)", od: 6.0, id: 2.25, w: 83.0, sizeText: "OD 6 in. / ID 2.25 in. (83 lb/ft)" },
+        { label: "6 in. (ID 2.813 in., 76 lb/ft)", od: 6.0, id: 2.813, w: 76.0, sizeText: "OD 6 in. / ID 2.813 in. (76 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 91 lb/ft)", od: 6.25, id: 2.25, w: 91.0, sizeText: "OD 6.25 in. / ID 2.25 in. (91 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.813 in., 84 lb/ft)", od: 6.25, id: 2.813, w: 84.0, sizeText: "OD 6.25 in. / ID 2.813 in. (84 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 100 lb/ft)", od: 6.5, id: 2.25, w: 100.0, sizeText: "OD 6.5 in. / ID 2.25 in. (100 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.813 in., 93 lb/ft)", od: 6.5, id: 2.813, w: 93.0, sizeText: "OD 6.5 in. / ID 2.813 in. (93 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.25 in., 109 lb/ft)", od: 6.75, id: 2.25, w: 109.0, sizeText: "OD 6.75 in. / ID 2.25 in. (109 lb/ft)" },
+        { label: "7 in. (ID 2.25 in., 118 lb/ft)", od: 7.0, id: 2.25, w: 118.0, sizeText: "OD 7 in. / ID 2.25 in. (118 lb/ft)" },
+        { label: "7 in. (ID 2.813 in., 111 lb/ft)", od: 7.0, id: 2.813, w: 111.0, sizeText: "OD 7 in. / ID 2.813 in. (111 lb/ft)" },
+        { label: "7 1/4 in. (ID 2.813 in., 120 lb/ft)", od: 7.25, id: 2.813, w: 120.0, sizeText: "OD 7.25 in. / ID 2.813 in. (120 lb/ft)" },
+        { label: "7 3/4 in. (ID 2.813 in., 140 lb/ft)", od: 7.75, id: 2.813, w: 140.0, sizeText: "OD 7.75 in. / ID 2.813 in. (140 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 151 lb/ft)", od: 8.0, id: 2.813, w: 151.0, sizeText: "OD 8 in. / ID 2.813 in. (151 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 162 lb/ft)", od: 8.25, id: 2.813, w: 162.0, sizeText: "OD 8.25 in. / ID 2.813 in. (162 lb/ft)" },
+        { label: "9 in. (ID 2.813 in., 196 lb/ft)", od: 9.0, id: 2.813, w: 196.0, sizeText: "OD 9 in. / ID 2.813 in. (196 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 217 lb/ft)", od: 9.5, id: 3.0, w: 217.0, sizeText: "OD 9.5 in. / ID 3 in. (217 lb/ft)" },
+        { label: "9 3/4 in. (ID 3 in., 230 lb/ft)", od: 9.75, id: 3.0, w: 230.0, sizeText: "OD 9.75 in. / ID 3 in. (230 lb/ft)" },
+        { label: "10 in. (ID 3 in., 243 lb/ft)", od: 10.0, id: 3.0, w: 243.0, sizeText: "OD 10 in. / ID 3 in. (243 lb/ft)" },
+        { label: "11 in. (ID 3 in., 300 lb/ft)", od: 11.0, id: 3.0, w: 300.0, sizeText: "OD 11 in. / ID 3 in. (300 lb/ft)" },
+        { label: "1 in. (ID 0.81 in., 0.85 lb/ft)", od: 1.0, id: 0.81, w: 0.85, sizeText: "OD 1 in. / ID 0.81 in. (0.85 lb/ft)" },
+        { label: "1 1/4 in. (ID 1.04 in., 1.13 lb/ft)", od: 1.25, id: 1.04, w: 1.13, sizeText: "OD 1.25 in. / ID 1.04 in. (1.13 lb/ft)" },
+        { label: "1 1/2 in. (ID 1.25 in., 1.54 lb/ft)", od: 1.5, id: 1.25, w: 1.54, sizeText: "OD 1.5 in. / ID 1.25 in. (1.54 lb/ft)" },
+        { label: "1 3/4 in. (ID 1.438 in., 2.13 lb/ft)", od: 1.75, id: 1.438, w: 2.13, sizeText: "OD 1.75 in. / ID 1.438 in. (2.13 lb/ft)" },
+        { label: "2 in. (ID 1.688 in., 2.43 lb/ft)", od: 2.0, id: 1.688, w: 2.43, sizeText: "OD 2 in. / ID 1.688 in. (2.43 lb/ft)" },
+        { label: "2 3/8 in. (ID 2 in., 3.37 lb/ft)", od: 2.375, id: 2.0, w: 3.37, sizeText: "OD 2.375 in. / ID 2 in. (3.37 lb/ft)" },
+        { label: "2 7/8 in. (ID 2.437 in., 4.44 lb/ft)", od: 2.875, id: 2.437, w: 4.44, sizeText: "OD 2.875 in. / ID 2.437 in. (4.44 lb/ft)" },
+        { label: "3 1/4 in. (ID 2.75 in., 5.44 lb/ft)", od: 3.25, id: 2.75, w: 5.44, sizeText: "OD 3.25 in. / ID 2.75 in. (5.44 lb/ft)" },
+        { label: "3 1/2 in. (ID 3 in., 5.87 lb/ft)", od: 3.5, id: 3.0, w: 5.87, sizeText: "OD 3.5 in. / ID 3 in. (5.87 lb/ft)" },
+        { label: "2 3/8 in. (ID 1.995 in., 4.6 lb/ft)", od: 2.375, id: 1.995, w: 4.6, sizeText: "OD 2.375 in. / ID 1.995 in. (4.6 lb/ft)" },
+        { label: "2 3/8 in. (ID 1.867 in., 5.8 lb/ft)", od: 2.375, id: 1.867, w: 5.8, sizeText: "OD 2.375 in. / ID 1.867 in. (5.8 lb/ft)" },
+        { label: "2 7/8 in. (ID 2.441 in., 6.4 lb/ft)", od: 2.875, id: 2.441, w: 6.4, sizeText: "OD 2.875 in. / ID 2.441 in. (6.4 lb/ft)" },
+        { label: "2 7/8 in. (ID 2.259 in., 8.6 lb/ft)", od: 2.875, id: 2.259, w: 8.6, sizeText: "OD 2.875 in. / ID 2.259 in. (8.6 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.992 in., 9.2 lb/ft)", od: 3.5, id: 2.992, w: 9.2, sizeText: "OD 3.5 in. / ID 2.992 in. (9.2 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.75 in., 12.7 lb/ft)", od: 3.5, id: 2.75, w: 12.7, sizeText: "OD 3.5 in. / ID 2.75 in. (12.7 lb/ft)" },
+        { label: "4 in. (ID 3.476 in., 10.9 lb/ft)", od: 4.0, id: 3.476, w: 10.9, sizeText: "OD 4 in. / ID 3.476 in. (10.9 lb/ft)" },
+        { label: "4 1/2 in. (ID 3.958 in., 12.6 lb/ft)", od: 4.5, id: 3.958, w: 12.6, sizeText: "OD 4.5 in. / ID 3.958 in. (12.6 lb/ft)" },
+        { label: "3 7/8 in. (ID 0.75 in., 18 lb/ft)", od: 3.875, id: 0.75, w: 18.0, sizeText: "OD 3.875 in. / ID 0.75 in. (18 lb/ft)" },
+        { label: "4 1/2 in. (ID 0.875 in., 24 lb/ft)", od: 4.5, id: 0.875, w: 24.0, sizeText: "OD 4.5 in. / ID 0.875 in. (24 lb/ft)" },
+        { label: "4 3/4 in. (ID 1 in., 28 lb/ft)", od: 4.75, id: 1.0, w: 28.0, sizeText: "OD 4.75 in. / ID 1 in. (28 lb/ft)" },
+        { label: "5 7/8 in. (ID 1.125 in., 38 lb/ft)", od: 5.875, id: 1.125, w: 38.0, sizeText: "OD 5.875 in. / ID 1.125 in. (38 lb/ft)" },
+        { label: "6 in. (ID 1.125 in., 42 lb/ft)", od: 6.0, id: 1.125, w: 42.0, sizeText: "OD 6 in. / ID 1.125 in. (42 lb/ft)" },
+        { label: "6 1/8 in. (ID 1.25 in., 45 lb/ft)", od: 6.125, id: 1.25, w: 45.0, sizeText: "OD 6.125 in. / ID 1.25 in. (45 lb/ft)" },
+        { label: "6 1/2 in. (ID 1.25 in., 52 lb/ft)", od: 6.5, id: 1.25, w: 52.0, sizeText: "OD 6.5 in. / ID 1.25 in. (52 lb/ft)" },
+        { label: "6 3/4 in. (ID 1.25 in., 58 lb/ft)", od: 6.75, id: 1.25, w: 58.0, sizeText: "OD 6.75 in. / ID 1.25 in. (58 lb/ft)" },
+        { label: "7 7/8 in. (ID 1.5 in., 85 lb/ft)", od: 7.875, id: 1.5, w: 85.0, sizeText: "OD 7.875 in. / ID 1.5 in. (85 lb/ft)" },
+        { label: "8 1/2 in. (ID 1.75 in., 105 lb/ft)", od: 8.5, id: 1.75, w: 105.0, sizeText: "OD 8.5 in. / ID 1.75 in. (105 lb/ft)" },
+        { label: "8 3/4 in. (ID 1.75 in., 115 lb/ft)", od: 8.75, id: 1.75, w: 115.0, sizeText: "OD 8.75 in. / ID 1.75 in. (115 lb/ft)" },
+        { label: "9 1/2 in. (ID 2 in., 145 lb/ft)", od: 9.5, id: 2.0, w: 145.0, sizeText: "OD 9.5 in. / ID 2 in. (145 lb/ft)" },
+        { label: "9 7/8 in. (ID 2 in., 160 lb/ft)", od: 9.875, id: 2.0, w: 160.0, sizeText: "OD 9.875 in. / ID 2 in. (160 lb/ft)" },
+        { label: "10 5/8 in. (ID 2 in., 185 lb/ft)", od: 10.625, id: 2.0, w: 185.0, sizeText: "OD 10.625 in. / ID 2 in. (185 lb/ft)" },
+        { label: "12 1/4 in. (ID 2.25 in., 260 lb/ft)", od: 12.25, id: 2.25, w: 260.0, sizeText: "OD 12.25 in. / ID 2.25 in. (260 lb/ft)" },
+        { label: "14 3/4 in. (ID 2.5 in., 390 lb/ft)", od: 14.75, id: 2.5, w: 390.0, sizeText: "OD 14.75 in. / ID 2.5 in. (390 lb/ft)" },
+        { label: "16 in. (ID 2.5 in., 480 lb/ft)", od: 16.0, id: 2.5, w: 480.0, sizeText: "OD 16 in. / ID 2.5 in. (480 lb/ft)" },
+        { label: "17 1/2 in. (ID 2.75 in., 620 lb/ft)", od: 17.5, id: 2.75, w: 620.0, sizeText: "OD 17.5 in. / ID 2.75 in. (620 lb/ft)" },
+        { label: "26 in. (ID 3 in., 1350 lb/ft)", od: 26.0, id: 3.0, w: 1350.0, sizeText: "OD 26 in. / ID 3 in. (1350 lb/ft)" },
+        { label: "3 1/8 in. (ID 1.5 in., 24 lb/ft)", od: 3.125, id: 1.5, w: 24.0, sizeText: "OD 3.125 in. / ID 1.5 in. (24 lb/ft)" },
+        { label: "3 1/2 in. (ID 1.625 in., 29 lb/ft)", od: 3.5, id: 1.625, w: 29.0, sizeText: "OD 3.5 in. / ID 1.625 in. (29 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 48 lb/ft)", od: 4.75, id: 2.0, w: 48.0, sizeText: "OD 4.75 in. / ID 2 in. (48 lb/ft)" },
+        { label: "5 in. (ID 2 in., 54 lb/ft)", od: 5.0, id: 2.0, w: 54.0, sizeText: "OD 5 in. / ID 2 in. (54 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.5 in., 92 lb/ft)", od: 6.5, id: 2.5, w: 92.0, sizeText: "OD 6.5 in. / ID 2.5 in. (92 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.5 in., 98 lb/ft)", od: 6.75, id: 2.5, w: 98.0, sizeText: "OD 6.75 in. / ID 2.5 in. (98 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft)", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft)", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "9 5/8 in. (ID 3 in., 215 lb/ft)", od: 9.625, id: 3.0, w: 215.0, sizeText: "OD 9.625 in. / ID 3 in. (215 lb/ft)" },
+        { label: "11 1/4 in. (ID 3.25 in., 295 lb/ft)", od: 11.25, id: 3.25, w: 295.0, sizeText: "OD 11.25 in. / ID 3.25 in. (295 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 48 lb/ft) [Ясы бурильные (Drilling Jars)]", od: 4.75, id: 2.0, w: 48.0, sizeText: "OD 4.75 in. / ID 2 in. (48 lb/ft)" },
+        { label: "5 3/4 in. (ID 2.25 in., 72 lb/ft)", od: 5.75, id: 2.25, w: 72.0, sizeText: "OD 5.75 in. / ID 2.25 in. (72 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 88 lb/ft)", od: 6.25, id: 2.25, w: 88.0, sizeText: "OD 6.25 in. / ID 2.25 in. (88 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 96 lb/ft)", od: 6.5, id: 2.25, w: 96.0, sizeText: "OD 6.5 in. / ID 2.25 in. (96 lb/ft)" },
+        { label: "7 in. (ID 2.75 in., 114 lb/ft)", od: 7.0, id: 2.75, w: 114.0, sizeText: "OD 7 in. / ID 2.75 in. (114 lb/ft)" },
+        { label: "7 3/4 in. (ID 2.813 in., 138 lb/ft)", od: 7.75, id: 2.813, w: 138.0, sizeText: "OD 7.75 in. / ID 2.813 in. (138 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft) [Ясы бурильные (Drilling Jars)]", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 212 lb/ft)", od: 9.5, id: 3.0, w: 212.0, sizeText: "OD 9.5 in. / ID 3 in. (212 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 46 lb/ft)", od: 4.75, id: 2.0, w: 46.0, sizeText: "OD 4.75 in. / ID 2 in. (46 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 92 lb/ft)", od: 6.5, id: 2.25, w: 92.0, sizeText: "OD 6.5 in. / ID 2.25 in. (92 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.25 in., 102 lb/ft)", od: 6.75, id: 2.25, w: 102.0, sizeText: "OD 6.75 in. / ID 2.25 in. (102 lb/ft)" },
+        { label: "7 in. (ID 2.5 in., 112 lb/ft)", od: 7.0, id: 2.5, w: 112.0, sizeText: "OD 7 in. / ID 2.5 in. (112 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft) [Стабилизаторы (Stabilizers)]", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft) [Стабилизаторы (Stabilizers)]", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 214 lb/ft)", od: 9.5, id: 3.0, w: 214.0, sizeText: "OD 9.5 in. / ID 3 in. (214 lb/ft)" },
+        { label: "11 in. (ID 3 in., 290 lb/ft)", od: 11.0, id: 3.0, w: 290.0, sizeText: "OD 11 in. / ID 3 in. (290 lb/ft)" },
+        { label: "3 1/2 in. (ID 1.5 in., 26.5 lb/ft)", od: 3.5, id: 1.5, w: 26.5, sizeText: "OD 3.5 in. / ID 1.5 in. (26.5 lb/ft)" },
+        { label: "4 1/8 in. (ID 2 in., 35 lb/ft)", od: 4.125, id: 2.0, w: 35.0, sizeText: "OD 4.125 in. / ID 2 in. (35 lb/ft)" },
+        { label: "4 3/4 in. (ID 2.25 in., 47 lb/ft)", od: 4.75, id: 2.25, w: 47.0, sizeText: "OD 4.75 in. / ID 2.25 in. (47 lb/ft)" },
+        { label: "5 1/4 in. (ID 2.25 in., 58 lb/ft)", od: 5.25, id: 2.25, w: 58.0, sizeText: "OD 5.25 in. / ID 2.25 in. (58 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 86 lb/ft)", od: 6.25, id: 2.25, w: 86.0, sizeText: "OD 6.25 in. / ID 2.25 in. (86 lb/ft)" },
+        { label: "6 5/8 in. (ID 2.688 in., 96 lb/ft)", od: 6.625, id: 2.688, w: 96.0, sizeText: "OD 6.625 in. / ID 2.688 in. (96 lb/ft)" },
+        { label: "7 in. (ID 2.813 in., 110 lb/ft)", od: 7.0, id: 2.813, w: 110.0, sizeText: "OD 7 in. / ID 2.813 in. (110 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft) [Переводники и сабы (Subs)]", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 212 lb/ft) [Переводники и сабы (Subs)]", od: 9.5, id: 3.0, w: 212.0, sizeText: "OD 9.5 in. / ID 3 in. (212 lb/ft)" },
+        { label: "11 in. (ID 3 in., 292 lb/ft)", od: 11.0, id: 3.0, w: 292.0, sizeText: "OD 11 in. / ID 3 in. (292 lb/ft)" },
+        { label: "3 3/4 in. (ID 1.5 in., 31 lb/ft)", od: 3.75, id: 1.5, w: 31.0, sizeText: "OD 3.75 in. / ID 1.5 in. (31 lb/ft)" },
+        { label: "4 3/4 in. (ID 1.5 in., 49 lb/ft)", od: 4.75, id: 1.5, w: 49.0, sizeText: "OD 4.75 in. / ID 1.5 in. (49 lb/ft)" },
+        { label: "6 1/4 in. (ID 1.875 in., 88 lb/ft)", od: 6.25, id: 1.875, w: 88.0, sizeText: "OD 6.25 in. / ID 1.875 in. (88 lb/ft)" },
+        { label: "6 1/2 in. (ID 2 in., 96 lb/ft)", od: 6.5, id: 2.0, w: 96.0, sizeText: "OD 6.5 in. / ID 2 in. (96 lb/ft)" },
+        { label: "7 in. (ID 2.25 in., 114 lb/ft)", od: 7.0, id: 2.25, w: 114.0, sizeText: "OD 7 in. / ID 2.25 in. (114 lb/ft)" },
+        { label: "8 in. (ID 2.563 in., 149 lb/ft)", od: 8.0, id: 2.563, w: 149.0, sizeText: "OD 8 in. / ID 2.563 in. (149 lb/ft)" },
+        { label: "9 in. (ID 2.75 in., 192 lb/ft)", od: 9.0, id: 2.75, w: 192.0, sizeText: "OD 9 in. / ID 2.75 in. (192 lb/ft)" },
+        { label: "10 in. (ID 2.75 in., 240 lb/ft)", od: 10.0, id: 2.75, w: 240.0, sizeText: "OD 10 in. / ID 2.75 in. (240 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 46.5 lb/ft)", od: 4.75, id: 2.0, w: 46.5, sizeText: "OD 4.75 in. / ID 2 in. (46.5 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 87 lb/ft)", od: 6.25, id: 2.25, w: 87.0, sizeText: "OD 6.25 in. / ID 2.25 in. (87 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.25 in., 103 lb/ft)", od: 6.75, id: 2.25, w: 103.0, sizeText: "OD 6.75 in. / ID 2.25 in. (103 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 146 lb/ft)", od: 8.0, id: 2.813, w: 146.0, sizeText: "OD 8 in. / ID 2.813 in. (146 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 211 lb/ft)", od: 9.5, id: 3.0, w: 211.0, sizeText: "OD 9.5 in. / ID 3 in. (211 lb/ft)" },
+        { label: "5 1/2 in. (ID 1.125 in., 34 lb/ft)", od: 5.5, id: 1.125, w: 34.0, sizeText: "OD 5.5 in. / ID 1.125 in. (34 lb/ft)" },
+        { label: "7 5/8 in. (ID 1.5 in., 78 lb/ft)", od: 7.625, id: 1.5, w: 78.0, sizeText: "OD 7.625 in. / ID 1.5 in. (78 lb/ft)" },
+        { label: "8 1/4 in. (ID 1.5 in., 96 lb/ft)", od: 8.25, id: 1.5, w: 96.0, sizeText: "OD 8.25 in. / ID 1.5 in. (96 lb/ft)" },
+        { label: "11 in. (ID 2 in., 210 lb/ft)", od: 11.0, id: 2.0, w: 210.0, sizeText: "OD 11 in. / ID 2 in. (210 lb/ft)" },
+        { label: "13 1/2 in. (ID 2.25 in., 325 lb/ft)", od: 13.5, id: 2.25, w: 325.0, sizeText: "OD 13.5 in. / ID 2.25 in. (325 lb/ft)" },
+        { label: "18 1/2 in. (ID 2.75 in., 710 lb/ft)", od: 18.5, id: 2.75, w: 710.0, sizeText: "OD 18.5 in. / ID 2.75 in. (710 lb/ft)" },
+        { label: "20 in. (ID 3 in., 840 lb/ft)", od: 20.0, id: 3.0, w: 840.0, sizeText: "OD 20 in. / ID 3 in. (840 lb/ft)" },
+        { label: "22 in. (ID 3 in., 1020 lb/ft)", od: 22.0, id: 3.0, w: 1020.0, sizeText: "OD 22 in. / ID 3 in. (1020 lb/ft)" },
+        { label: "24 in. (ID 3 in., 1180 lb/ft)", od: 24.0, id: 3.0, w: 1180.0, sizeText: "OD 24 in. / ID 3 in. (1180 lb/ft)" },
+        { label: "4 1/8 in. (ID 1.75 in., 36 lb/ft)", od: 4.125, id: 1.75, w: 36.0, sizeText: "OD 4.125 in. / ID 1.75 in. (36 lb/ft)" },
+        { label: "5 3/4 in. (ID 2.25 in., 72 lb/ft) [ВЗД / Power Drive (PDM / RSS)]", od: 5.75, id: 2.25, w: 72.0, sizeText: "OD 5.75 in. / ID 2.25 in. (72 lb/ft)" },
+        { label: "7 3/4 in. (ID 2.813 in., 138 lb/ft) [ВЗД / Power Drive (PDM / RSS)]", od: 7.75, id: 2.813, w: 138.0, sizeText: "OD 7.75 in. / ID 2.813 in. (138 lb/ft)" },
+        { label: "9 in. (ID 3 in., 192 lb/ft)", od: 9.0, id: 3.0, w: 192.0, sizeText: "OD 9 in. / ID 3 in. (192 lb/ft)" },
+        { label: "3 1/8 in. (ID 1.25 in., 21 lb/ft)", od: 3.125, id: 1.25, w: 21.0, sizeText: "OD 3.125 in. / ID 1.25 in. (21 lb/ft)" },
+        { label: "4 1/8 in. (ID 1.5 in., 34 lb/ft)", od: 4.125, id: 1.5, w: 34.0, sizeText: "OD 4.125 in. / ID 1.5 in. (34 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.25 in., 104 lb/ft)", od: 6.75, id: 2.25, w: 104.0, sizeText: "OD 6.75 in. / ID 2.25 in. (104 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft) [Ясы бурильные (Drilling Jars)]", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "9 in. (ID 2.813 in., 190 lb/ft)", od: 9.0, id: 2.813, w: 190.0, sizeText: "OD 9 in. / ID 2.813 in. (190 lb/ft)" },
+        { label: "3 1/8 in. (ID 1.25 in., 22 lb/ft) [Стабилизаторы (Stabilizers)]", od: 3.125, id: 1.25, w: 22.0, sizeText: "OD 3.125 in. / ID 1.25 in. (22 lb/ft)" },
+        { label: "4 1/8 in. (ID 1.5 in., 35 lb/ft)", od: 4.125, id: 1.5, w: 35.0, sizeText: "OD 4.125 in. / ID 1.5 in. (35 lb/ft)" },
+        { label: "5 7/8 in. (ID 2.25 in., 74 lb/ft)", od: 5.875, id: 2.25, w: 74.0, sizeText: "OD 5.875 in. / ID 2.25 in. (74 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 86 lb/ft) [Стабилизаторы (Stabilizers)]", od: 6.25, id: 2.25, w: 86.0, sizeText: "OD 6.25 in. / ID 2.25 in. (86 lb/ft)" },
+        { label: "8 1/2 in. (ID 2.813 in., 168 lb/ft)", od: 8.5, id: 2.813, w: 168.0, sizeText: "OD 8.5 in. / ID 2.813 in. (168 lb/ft)" },
+        { label: "9 5/8 in. (ID 3 in., 220 lb/ft)", od: 9.625, id: 3.0, w: 220.0, sizeText: "OD 9.625 in. / ID 3 in. (220 lb/ft)" },
+        { label: "12 1/4 in. (ID 3 in., 345 lb/ft)", od: 12.25, id: 3.0, w: 345.0, sizeText: "OD 12.25 in. / ID 3 in. (345 lb/ft)" },
+        { label: "2 7/8 in. (ID 1.25 in., 17.5 lb/ft)", od: 2.875, id: 1.25, w: 17.5, sizeText: "OD 2.875 in. / ID 1.25 in. (17.5 lb/ft)" },
+        { label: "4 1/2 in. (ID 2.25 in., 42 lb/ft)", od: 4.5, id: 2.25, w: 42.0, sizeText: "OD 4.5 in. / ID 2.25 in. (42 lb/ft)" },
+        { label: "5 in. (ID 2.25 in., 54 lb/ft) [Переводники и сабы (Subs)]", od: 5.0, id: 2.25, w: 54.0, sizeText: "OD 5 in. / ID 2.25 in. (54 lb/ft)" },
+        { label: "5 1/2 in. (ID 2.5 in., 65 lb/ft)", od: 5.5, id: 2.5, w: 65.0, sizeText: "OD 5.5 in. / ID 2.5 in. (65 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.5 in., 102 lb/ft)", od: 6.75, id: 2.5, w: 102.0, sizeText: "OD 6.75 in. / ID 2.5 in. (102 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft) [Переводники и сабы (Subs)]", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "8 5/8 in. (ID 2.813 in., 174 lb/ft)", od: 8.625, id: 2.813, w: 174.0, sizeText: "OD 8.625 in. / ID 2.813 in. (174 lb/ft)" },
+        { label: "10 in. (ID 3 in., 240 lb/ft)", od: 10.0, id: 3.0, w: 240.0, sizeText: "OD 10 in. / ID 3 in. (240 lb/ft)" },
+        { label: "4 1/8 in. (ID 1.5 in., 35 lb/ft) [Shock Sub / Reamer / Opener]", od: 4.125, id: 1.5, w: 35.0, sizeText: "OD 4.125 in. / ID 1.5 in. (35 lb/ft)" },
+        { label: "5 7/8 in. (ID 1.75 in., 75 lb/ft)", od: 5.875, id: 1.75, w: 75.0, sizeText: "OD 5.875 in. / ID 1.75 in. (75 lb/ft)" },
+        { label: "6 3/4 in. (ID 2 in., 103 lb/ft)", od: 6.75, id: 2.0, w: 103.0, sizeText: "OD 6.75 in. / ID 2 in. (103 lb/ft)" },
+        { label: "7 3/4 in. (ID 2.5 in., 138 lb/ft)", od: 7.75, id: 2.5, w: 138.0, sizeText: "OD 7.75 in. / ID 2.5 in. (138 lb/ft)" },
+        { label: "8 1/2 in. (ID 2.813 in., 168 lb/ft) [Shock Sub / Reamer / Opener]", od: 8.5, id: 2.813, w: 168.0, sizeText: "OD 8.5 in. / ID 2.813 in. (168 lb/ft)" },
+        { label: "9 1/2 in. (ID 2.813 in., 214 lb/ft)", od: 9.5, id: 2.813, w: 214.0, sizeText: "OD 9.5 in. / ID 2.813 in. (214 lb/ft)" },
+        { label: "12 1/4 in. (ID 3 in., 345 lb/ft) [Shock Sub / Reamer / Opener]", od: 12.25, id: 3.0, w: 345.0, sizeText: "OD 12.25 in. / ID 3 in. (345 lb/ft)" },
+        { label: "3 1/8 in. (ID 1.25 in., 21.5 lb/ft)", od: 3.125, id: 1.25, w: 21.5, sizeText: "OD 3.125 in. / ID 1.25 in. (21.5 lb/ft)" },
+        { label: "4 1/8 in. (ID 1.5 in., 34.5 lb/ft)", od: 4.125, id: 1.5, w: 34.5, sizeText: "OD 4.125 in. / ID 1.5 in. (34.5 lb/ft)" },
+        { label: "5 in. (ID 2.25 in., 53 lb/ft)", od: 5.0, id: 2.25, w: 53.0, sizeText: "OD 5 in. / ID 2.25 in. (53 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 94 lb/ft)", od: 6.5, id: 2.25, w: 94.0, sizeText: "OD 6.5 in. / ID 2.25 in. (94 lb/ft)" },
+        { label: "7 in. (ID 2.25 in., 113 lb/ft)", od: 7.0, id: 2.25, w: 113.0, sizeText: "OD 7 in. / ID 2.25 in. (113 lb/ft)" },
+        { label: "7 1/4 in. (ID 2.813 in., 118 lb/ft)", od: 7.25, id: 2.813, w: 118.0, sizeText: "OD 7.25 in. / ID 2.813 in. (118 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 159 lb/ft)", od: 8.25, id: 2.813, w: 159.0, sizeText: "OD 8.25 in. / ID 2.813 in. (159 lb/ft)" },
+        { label: "9 in. (ID 2.813 in., 192 lb/ft)", od: 9.0, id: 2.813, w: 192.0, sizeText: "OD 9 in. / ID 2.813 in. (192 lb/ft)" },
+        { label: "10 in. (ID 3 in., 240 lb/ft) [УБТ спецназначения (NMDC/Spiral)]", od: 10.0, id: 3.0, w: 240.0, sizeText: "OD 10 in. / ID 3 in. (240 lb/ft)" },
+        { label: "11 in. (ID 3 in., 295 lb/ft)", od: 11.0, id: 3.0, w: 295.0, sizeText: "OD 11 in. / ID 3 in. (295 lb/ft)" },
+        { label: "4 3/4 in. (ID 1.75 in., 48 lb/ft)", od: 4.75, id: 1.75, w: 48.0, sizeText: "OD 4.75 in. / ID 1.75 in. (48 lb/ft)" },
+        { label: "4 3/4 in. (ID 2 in., 46.5 lb/ft) [Телеметрия MWD / LWD]", od: 4.75, id: 2.0, w: 46.5, sizeText: "OD 4.75 in. / ID 2 in. (46.5 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 94 lb/ft) [Телеметрия MWD / LWD]", od: 6.5, id: 2.25, w: 94.0, sizeText: "OD 6.5 in. / ID 2.25 in. (94 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.25 in., 102 lb/ft) [Телеметрия MWD / LWD]", od: 6.75, id: 2.25, w: 102.0, sizeText: "OD 6.75 in. / ID 2.25 in. (102 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.5 in., 98 lb/ft) [Телеметрия MWD / LWD]", od: 6.75, id: 2.5, w: 98.0, sizeText: "OD 6.75 in. / ID 2.5 in. (98 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft) [Телеметрия MWD / LWD]", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft) [Телеметрия MWD / LWD]", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "8 1/4 in. (ID 3 in., 154 lb/ft)", od: 8.25, id: 3.0, w: 154.0, sizeText: "OD 8.25 in. / ID 3 in. (154 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 212 lb/ft) [Телеметрия MWD / LWD]", od: 9.5, id: 3.0, w: 212.0, sizeText: "OD 9.5 in. / ID 3 in. (212 lb/ft)" },
+        { label: "3 1/2 in. (ID 1.375 in., 25 lb/ft)", od: 3.5, id: 1.375, w: 25.0, sizeText: "OD 3.5 in. / ID 1.375 in. (25 lb/ft)" },
+        { label: "4 3/4 in. (ID 1.75 in., 47 lb/ft)", od: 4.75, id: 1.75, w: 47.0, sizeText: "OD 4.75 in. / ID 1.75 in. (47 lb/ft)" },
+        { label: "5 in. (ID 2 in., 53 lb/ft)", od: 5.0, id: 2.0, w: 53.0, sizeText: "OD 5 in. / ID 2 in. (53 lb/ft)" },
+        { label: "6 1/4 in. (ID 2.25 in., 86 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 6.25, id: 2.25, w: 86.0, sizeText: "OD 6.25 in. / ID 2.25 in. (86 lb/ft)" },
+        { label: "6 1/2 in. (ID 2.25 in., 95 lb/ft)", od: 6.5, id: 2.25, w: 95.0, sizeText: "OD 6.5 in. / ID 2.25 in. (95 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.5 in., 102 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 6.75, id: 2.5, w: 102.0, sizeText: "OD 6.75 in. / ID 2.5 in. (102 lb/ft)" },
+        { label: "7 in. (ID 2.5 in., 112 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 7.0, id: 2.5, w: 112.0, sizeText: "OD 7 in. / ID 2.5 in. (112 lb/ft)" },
+        { label: "8 in. (ID 2.813 in., 148 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 8.0, id: 2.813, w: 148.0, sizeText: "OD 8 in. / ID 2.813 in. (148 lb/ft)" },
+        { label: "8 1/4 in. (ID 2.813 in., 158 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 8.25, id: 2.813, w: 158.0, sizeText: "OD 8.25 in. / ID 2.813 in. (158 lb/ft)" },
+        { label: "9 1/2 in. (ID 3 in., 212 lb/ft) [Обратные клапаны и Цирк. сабы]", od: 9.5, id: 3.0, w: 212.0, sizeText: "OD 9.5 in. / ID 3 in. (212 lb/ft)" },
+        { label: "2 7/8 in. (ID 2.151 in., 10.4 lb/ft) [Укороченные трубы (Pup Joints)]", od: 2.875, id: 2.151, w: 10.4, sizeText: "OD 2.875 in. / ID 2.151 in. (10.4 lb/ft)" },
+        { label: "3 1/2 in. (ID 2.764 in., 13.3 lb/ft) [Укороченные трубы (Pup Joints)]", od: 3.5, id: 2.764, w: 13.3, sizeText: "OD 3.5 in. / ID 2.764 in. (13.3 lb/ft)" },
+        { label: "4 in. (ID 3.34 in., 14 lb/ft) [Укороченные трубы (Pup Joints)]", od: 4.0, id: 3.34, w: 14.0, sizeText: "OD 4 in. / ID 3.34 in. (14 lb/ft)" },
+        { label: "4 1/2 in. (ID 3.826 in., 16.6 lb/ft) [Укороченные трубы (Pup Joints)]", od: 4.5, id: 3.826, w: 16.6, sizeText: "OD 4.5 in. / ID 3.826 in. (16.6 lb/ft)" },
+        { label: "5 in. (ID 4.276 in., 19.5 lb/ft) [Укороченные трубы (Pup Joints)]", od: 5.0, id: 4.276, w: 19.5, sizeText: "OD 5 in. / ID 4.276 in. (19.5 lb/ft)" },
+        { label: "5 1/2 in. (ID 4.67 in., 24.7 lb/ft) [Укороченные трубы (Pup Joints)]", od: 5.5, id: 4.67, w: 24.7, sizeText: "OD 5.5 in. / ID 4.67 in. (24.7 lb/ft)" },
+        { label: "6 5/8 in. (ID 5.902 in., 27.7 lb/ft) [Укороченные трубы (Pup Joints)]", od: 6.625, id: 5.902, w: 27.7, sizeText: "OD 6.625 in. / ID 5.902 in. (27.7 lb/ft)" },
+        { label: "3 1/2 in. (ID 1.75 in., 24 lb/ft)", od: 3.5, id: 1.75, w: 24.0, sizeText: "OD 3.5 in. / ID 1.75 in. (24 lb/ft)" },
+        { label: "4 1/4 in. (ID 2.25 in., 34 lb/ft)", od: 4.25, id: 2.25, w: 34.0, sizeText: "OD 4.25 in. / ID 2.25 in. (34 lb/ft)" },
+        { label: "5 1/4 in. (ID 3.25 in., 52 lb/ft)", od: 5.25, id: 3.25, w: 52.0, sizeText: "OD 5.25 in. / ID 3.25 in. (52 lb/ft)" },
+        { label: "6 in. (ID 3.5 in., 68 lb/ft)", od: 6.0, id: 3.5, w: 68.0, sizeText: "OD 6 in. / ID 3.5 in. (68 lb/ft)" },
+        { label: "4 3/4 in. (ID 2.25 in., 48 lb/ft)", od: 4.75, id: 2.25, w: 48.0, sizeText: "OD 4.75 in. / ID 2.25 in. (48 lb/ft)" },
+        { label: "5 3/4 in. (ID 2.5 in., 68 lb/ft)", od: 5.75, id: 2.5, w: 68.0, sizeText: "OD 5.75 in. / ID 2.5 in. (68 lb/ft)" },
+        { label: "6 3/4 in. (ID 2.75 in., 98 lb/ft)", od: 6.75, id: 2.75, w: 98.0, sizeText: "OD 6.75 in. / ID 2.75 in. (98 lb/ft)" },
+        { label: "8 1/8 in. (ID 3.25 in., 145 lb/ft)", od: 8.125, id: 3.25, w: 145.0, sizeText: "OD 8.125 in. / ID 3.25 in. (145 lb/ft)" },
+        { label: "9 5/8 in. (ID 3.5 in., 198 lb/ft)", od: 9.625, id: 3.5, w: 198.0, sizeText: "OD 9.625 in. / ID 3.5 in. (198 lb/ft)" },
+        { label: "4 1/2 in. (ID 3.826 in., 15.1 lb/ft)", od: 4.5, id: 3.826, w: 15.1, sizeText: "OD 4.5 in. / ID 3.826 in. (15.1 lb/ft)" },
+        { label: "5 1/2 in. (ID 4.67 in., 23 lb/ft)", od: 5.5, id: 4.67, w: 23.0, sizeText: "OD 5.5 in. / ID 4.67 in. (23 lb/ft)" },
+        { label: "7 in. (ID 6.184 in., 29 lb/ft)", od: 7.0, id: 6.184, w: 29.0, sizeText: "OD 7 in. / ID 6.184 in. (29 lb/ft)" },
+        { label: "9 5/8 in. (ID 8.681 in., 47 lb/ft)", od: 9.625, id: 8.681, w: 47.0, sizeText: "OD 9.625 in. / ID 8.681 in. (47 lb/ft)" },
+        { label: "13 3/8 in. (ID 12.415 in., 68 lb/ft)", od: 13.375, id: 12.415, w: 68.0, sizeText: "OD 13.375 in. / ID 12.415 in. (68 lb/ft)" }
+      ],
     };
 
     const HYD_DEFAULT = {
@@ -3149,7 +3351,9 @@
       c_sepl: 0.22,
       v_trip1: 60,
       v_trip2: 90,
-      v_trip3: 120
+      v_trip3: 120,
+      bhaExpanded: false,
+      bhaSlots: Array.from({ length: 20 }, () => ({ itemIdx: '', len: '' }))
     };
 
     const HYD_EMPTY = {
@@ -3173,7 +3377,9 @@
       c_sepl: 0.22,
       v_trip1: 60,
       v_trip2: 90,
-      v_trip3: 120
+      v_trip3: 120,
+      bhaExpanded: false,
+      bhaSlots: Array.from({ length: 20 }, () => ({ itemIdx: '', len: '' }))
     };
 
     let hydState = Object.assign(
@@ -3181,6 +3387,13 @@
       HYD_DEFAULT,
       JSON.parse(localStorage.getItem('royal_hyd_hb_pvyp_state') || 'null') || {}
     );
+    if (!Array.isArray(hydState.bhaSlots) || hydState.bhaSlots.length !== 20) {
+      const existing = Array.isArray(hydState.bhaSlots) ? hydState.bhaSlots : [];
+      hydState.bhaSlots = Array.from({ length: 20 }, (_, i) => ({
+        itemIdx: existing[i] && existing[i].itemIdx !== undefined ? existing[i].itemIdx : '',
+        len: existing[i] && existing[i].len !== undefined ? existing[i].len : ''
+      }));
+    }
 
     let latestHydReportSnapshot = JSON.parse(localStorage.getItem('royal_hyd_hb_pvyp_report_snapshot') || 'null');
 
@@ -3267,6 +3480,49 @@
       return herschelAnnularLoss(vAnn, tau0, kHb, nHb, dHole, dPipeOd, len);
     }
 
+
+    function getBhaSlotsSummary(slots) {
+      const list = HYD_REF.unifiedItems || [];
+      let activeCount = 0;
+      let totalLen = 0;
+      let totalAirWeight = 0;
+      let totalInsideCapBbl = 0;
+      let totalOdDispBbl = 0;
+      let maxOd = 0;
+      let avgId = 0;
+      let idWeightedLen = 0;
+
+      (slots || []).forEach(slot => {
+        if (!slot || slot.itemIdx === '' || slot.itemIdx === null || slot.itemIdx === undefined) return;
+        const idx = Number(slot.itemIdx);
+        const item = list[idx];
+        const len = Math.max(0, Number(slot.len) || 0);
+        if (!item) return;
+        activeCount += 1;
+        totalLen += len;
+        totalAirWeight += len * (Number(item.w) || 0);
+        const odIn = Math.max(0, Number(item.od) || 0);
+        const idIn = Math.max(0, Number(item.id) || 0);
+        totalInsideCapBbl += len * ((idIn * idIn) / 1029.4);
+        totalOdDispBbl += len * ((odIn * odIn) / 1029.4);
+        if (odIn > maxOd) maxOd = odIn;
+        if (idIn > 0 && len > 0) {
+          idWeightedLen += len;
+          avgId += idIn * len;
+        }
+      });
+
+      return {
+        activeCount,
+        totalLen,
+        totalAirWeight,
+        totalInsideCapBbl,
+        totalOdDispBbl,
+        maxOd,
+        avgId: idWeightedLen > 0 ? avgId / idWeightedLen : 0
+      };
+    }
+
     function computeWellHydraulics(s) {
       const hasAnyInput = Number(s.md) > 0 || Number(s.tvd) > 0 || Number(s.mw) > 0 || Number(s.q) > 0;
       const md = Math.max(0, Number(s.md) || 0);
@@ -3280,10 +3536,11 @@
       const dc = HYD_REF.dcs[s.dcIdx] || HYD_REF.dcs[0];
 
       const dh = Number(s.dh) || 12.25;
+      const bhaSum = getBhaSlotsSummary(s.bhaSlots);
       const l_dp = Math.max(0, Number(s.l_dp) || 0);
       const l_hwdp = Math.max(0, Number(s.l_hwdp) || 0);
       const l_dc = Math.max(0, Number(s.l_dc) || 0);
-      const bhaLen = l_dp + l_hwdp + l_dc;
+      const bhaLen = l_dp + l_hwdp + l_dc + bhaSum.totalLen;
 
       const l_csgRaw = Math.max(0, Number(s.l_csg) || 0);
       const l_csg = md > 0 ? Math.min(md, l_csgRaw) : l_csgRaw;
@@ -3302,13 +3559,13 @@
       const c_sepl = Math.max(0, Number(s.c_sepl) || 0);
 
       const bf = mw > 0 ? (65.5 - mw) / 65.5 : 1;
-      const w_air = l_dp * dp.w + l_hwdp * hwdp.w + l_dc * dc.w;
+      const w_air = l_dp * dp.w + l_hwdp * hwdp.w + l_dc * dc.w + bhaSum.totalAirWeight;
       const w_buoyed = w_air * bf;
 
       const v_dp = l_dp * (Math.pow(dp.id, 2) / 1029.4);
       const v_hwdp = l_hwdp * (Math.pow(hwdp.id, 2) / 1029.4);
       const v_dc = l_dc * (Math.pow(dc.id, 2) / 1029.4);
-      const v_inside = v_dp + v_hwdp + v_dc;
+      const v_inside = v_dp + v_hwdp + v_dc + bhaSum.totalInsideCapBbl;
 
       const v_ann_csg = l_csg * ((Math.pow(csg.id, 2) - Math.pow(dp.od, 2)) / 1029.4);
       const l_oh_dp_hwdp = Math.max(0, l_dp + l_hwdp - l_csg);
@@ -3463,18 +3720,50 @@
             <div class="field"><label>${ht.lblDh}</label>
               <select class="wp-cell-inp" data-hyd="dh">${HYD_REF.holes.map(v => `<option value="${v}" ${v === Number(hydState.dh) ? 'selected' : ''}>${v} in.</option>`).join('')}</select>
             </div>
-            <div class="field"><label>${ht.lblDp}</label>
-              <select class="wp-cell-inp" data-hyd="dpIdx">${HYD_REF.dps.map((x, i) => `<option value="${i}" ${i === Number(hydState.dpIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
+            <div class="bha-collapse-box" id="bhaCollapsibleBox">
+              <button type="button" class="bha-collapse-toggle" id="bhaCollapseToggleBtn" aria-expanded="${hydState.bhaExpanded ? 'true' : 'false'}" aria-controls="bhaCollapsiblePanel">
+                <span>Drill String &amp; BHA (DP / HWDP / DC + 20 API Slots)</span>
+                <span class="bha-collapse-meta" id="bhaCollapseMeta">${getBhaSlotsSummary(hydState.bhaSlots).activeCount}/20 • ${(Number(hydState.l_dp)||0)+(Number(hydState.l_hwdp)||0)+(Number(hydState.l_dc)||0)+getBhaSlotsSummary(hydState.bhaSlots).totalLen} ft <span id="bhaCollapseArrow">${hydState.bhaExpanded ? '▴' : '▾'}</span></span>
+              </button>
+              <div class="bha-collapse-panel ${hydState.bhaExpanded ? 'open' : ''}" id="bhaCollapsiblePanel">
+                <div class="inputs-grid">
+                  <div class="field"><label>${ht.lblDp}</label>
+                    <select class="wp-cell-inp" data-hyd="dpIdx">${HYD_REF.dps.map((x, i) => `<option value="${i}" ${i === Number(hydState.dpIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
+                  </div>
+                  <div class="field"><label>${ht.lblLdp}</label><input type="number" step="any" placeholder="0" data-hyd="l_dp" value="${hydState.l_dp}"></div>
+                  <div class="field"><label>${ht.lblHwdp}</label>
+                    <select class="wp-cell-inp" data-hyd="hwdpIdx">${HYD_REF.hwdps.map((x, i) => `<option value="${i}" ${i === Number(hydState.hwdpIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
+                  </div>
+                  <div class="field"><label>${ht.lblLhwdp}</label><input type="number" step="any" placeholder="0" data-hyd="l_hwdp" value="${hydState.l_hwdp}"></div>
+                  <div class="field"><label>${ht.lblDc}</label>
+                    <select class="wp-cell-inp" data-hyd="dcIdx">${HYD_REF.dcs.map((x, i) => `<option value="${i}" ${i === Number(hydState.dcIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
+                  </div>
+                  <div class="field"><label>${ht.lblLdc}</label><input type="number" step="any" placeholder="0" data-hyd="l_dc" value="${hydState.l_dc}"></div>
+                </div>
+
+                <div class="bha-20-wrap">
+                  <div class="bha-20-head">
+                    <span>Unified BHA / Drill String (20 × 3: Name / Auto Size / Length ft)</span>
+                    <span id="bha20SummaryBadge" style="color:var(--ok);direction:ltr;unicode-bidi:isolate;">${getBhaSlotsSummary(hydState.bhaSlots).totalLen.toFixed(1)} ft</span>
+                  </div>
+                  ${Array.from({ length: 20 }, (_, slotIdx) => {
+                    const st = hydState.bhaSlots[slotIdx] || { itemIdx: '', len: '' };
+                    const hasSel = st.itemIdx !== '' && st.itemIdx !== null && st.itemIdx !== undefined && HYD_REF.unifiedItems[Number(st.itemIdx)];
+                    const autoSizeStr = hasSel ? HYD_REF.unifiedItems[Number(st.itemIdx)].sizeText : 'OD / ID / wt';
+                    return `
+                      <div class="bha-slot-row" data-bha-slot="${slotIdx}">
+                        <select class="wp-cell-inp" data-bha-name="${slotIdx}" aria-label="BHA #${slotIdx + 1} Name">
+                          <option value="">#${slotIdx + 1} — Select BHA / String (221 API)</option>
+                          ${HYD_REF.unifiedItems.map((u, uIdx) => `<option value="${uIdx}" ${String(st.itemIdx) === String(uIdx) ? 'selected' : ''}>${slotIdx + 1}. ${escapeHtml(u.label)}</option>`).join('')}
+                        </select>
+                        <div class="bha-auto-size" id="bhaAutoSize_${slotIdx}">${escapeHtml(autoSizeStr)}</div>
+                        <input class="wp-cell-inp" type="number" step="any" min="0" placeholder="Len (ft)" data-bha-len="${slotIdx}" value="${st.len !== undefined ? st.len : ''}" aria-label="BHA #${slotIdx + 1} Length ft" />
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
             </div>
-            <div class="field"><label>${ht.lblLdp}</label><input type="number" step="any" placeholder="0" data-hyd="l_dp" value="${hydState.l_dp}"></div>
-            <div class="field"><label>${ht.lblHwdp}</label>
-              <select class="wp-cell-inp" data-hyd="hwdpIdx">${HYD_REF.hwdps.map((x, i) => `<option value="${i}" ${i === Number(hydState.hwdpIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
-            </div>
-            <div class="field"><label>${ht.lblLhwdp}</label><input type="number" step="any" placeholder="0" data-hyd="l_hwdp" value="${hydState.l_hwdp}"></div>
-            <div class="field"><label>${ht.lblDc}</label>
-              <select class="wp-cell-inp" data-hyd="dcIdx">${HYD_REF.dcs.map((x, i) => `<option value="${i}" ${i === Number(hydState.dcIdx) ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
-            </div>
-            <div class="field"><label>${ht.lblLdc}</label><input type="number" step="any" placeholder="0" data-hyd="l_dc" value="${hydState.l_dc}"></div>
             <div class="field"><label>${ht.lblMw}</label><input type="number" step="any" placeholder="0" data-hyd="mw" value="${hydState.mw}"></div>
             <div class="field"><label>${ht.lblQ}</label><input type="number" step="any" placeholder="0" data-hyd="q" value="${hydState.q}"></div>
             <div class="field" style="grid-column: 1 / -1;">
@@ -3528,7 +3817,68 @@
           const badge = document.getElementById('hydStatusBadge');
           badge.style.color = !upd.hasAnyInput ? 'var(--muted)' : (upd.lenCheck && upd.geomCheck ? 'var(--ok)' : '#f87171');
           badge.textContent = !upd.hasAnyInput ? curHt.statusEmpty : (upd.lenCheck && upd.geomCheck ? curHt.statusOk : curHt.statusCheck);
+          const bhaSumUpd = getBhaSlotsSummary(hydState.bhaSlots);
+          const metaEl = document.getElementById('bhaCollapseMeta');
+          if (metaEl) {
+            const baseLenUpd = (Number(hydState.l_dp)||0)+(Number(hydState.l_hwdp)||0)+(Number(hydState.l_dc)||0)+bhaSumUpd.totalLen;
+            metaEl.innerHTML = `${bhaSumUpd.activeCount}/20 • ${baseLenUpd} ft <span id="bhaCollapseArrow">${hydState.bhaExpanded ? '▴' : '▾'}</span>`;
+          }
           updateHydraulicsTable(upd);
+        });
+      });
+
+      const toggleBhaBtn = document.getElementById('bhaCollapseToggleBtn');
+      const panelBhaEl = document.getElementById('bhaCollapsiblePanel');
+      if (toggleBhaBtn && panelBhaEl) {
+        toggleBhaBtn.addEventListener('click', () => {
+          hydState.bhaExpanded = !hydState.bhaExpanded;
+          saveHydState();
+          panelBhaEl.classList.toggle('open', hydState.bhaExpanded);
+          toggleBhaBtn.setAttribute('aria-expanded', String(hydState.bhaExpanded));
+          const arr = document.getElementById('bhaCollapseArrow');
+          if (arr) arr.textContent = hydState.bhaExpanded ? '▴' : '▾';
+        });
+      }
+
+      const refreshBhaSlotsLive = () => {
+        const bhaSumLive = getBhaSlotsSummary(hydState.bhaSlots);
+        const badge20 = document.getElementById('bha20SummaryBadge');
+        if (badge20) badge20.textContent = `${bhaSumLive.totalLen.toFixed(1)} ft`;
+        const metaEl = document.getElementById('bhaCollapseMeta');
+        if (metaEl) {
+          const sumLen = (Number(hydState.l_dp)||0)+(Number(hydState.l_hwdp)||0)+(Number(hydState.l_dc)||0)+bhaSumLive.totalLen;
+          metaEl.innerHTML = `${bhaSumLive.activeCount}/20 • ${sumLen} ft <span id="bhaCollapseArrow">${hydState.bhaExpanded ? '▴' : '▾'}</span>`;
+        }
+        const upd = computeWellHydraulics(hydState);
+        document.getElementById('hk_hp').textContent = `${upd.hp.toFixed(1)} psi`;
+        document.getElementById('hk_bhp').textContent = `${upd.bhp_dyn.toFixed(1)} psi`;
+        document.getElementById('hk_ecd').textContent = `${upd.ecd.toFixed(2)} ppg`;
+        document.getElementById('hk_spp').textContent = `${upd.spp.toFixed(1)} psi`;
+        document.getElementById('hk_apl').textContent = `${upd.apl_total.toFixed(2)} psi`;
+        document.getElementById('hk_vol').textContent = `${upd.v_total.toFixed(1)} bbl / ${upd.stk_tot} stk`;
+        updateHydraulicsTable(upd);
+      };
+
+      body.querySelectorAll('[data-bha-name]').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const sIdx = Number(e.target.dataset.bhaName);
+          if (!hydState.bhaSlots[sIdx]) hydState.bhaSlots[sIdx] = { itemIdx: '', len: '' };
+          hydState.bhaSlots[sIdx].itemIdx = e.target.value;
+          saveHydState();
+          const autoBox = document.getElementById(`bhaAutoSize_${sIdx}`);
+          const chosen = e.target.value !== '' ? HYD_REF.unifiedItems[Number(e.target.value)] : null;
+          if (autoBox) autoBox.textContent = chosen ? chosen.sizeText : 'OD / ID / wt';
+          refreshBhaSlotsLive();
+        });
+      });
+
+      body.querySelectorAll('[data-bha-len]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const sIdx = Number(e.target.dataset.bhaLen);
+          if (!hydState.bhaSlots[sIdx]) hydState.bhaSlots[sIdx] = { itemIdx: '', len: '' };
+          hydState.bhaSlots[sIdx].len = e.target.value === '' ? '' : (parseFloat(e.target.value) || 0);
+          saveHydState();
+          refreshBhaSlotsLive();
         });
       });
     }
@@ -3903,60 +4253,6 @@
 
       applySoftTheme(activeTheme, false);
       setPanelOpen(false);
-    })();
-  </script>
-
-  <script>
-    (function initMobileBackToHome() {
-      const BACK_TRAP_STATE = { quantumBackHome: true, ts: Date.now() };
-
-      function ensureBackTrapEntry() {
-        try {
-          if (!window.history.state || !window.history.state.quantumBackHome) {
-            window.history.pushState(BACK_TRAP_STATE, '', window.location.href);
-          }
-        } catch (_) {}
-      }
-
-      function returnToDesktopHomeScreen() {
-        const langDrawer = document.getElementById('langDrawer');
-        if (langDrawer && langDrawer.classList.contains('open')) {
-          langDrawer.classList.remove('open');
-          langDrawer.setAttribute('aria-hidden', 'true');
-        }
-        const guideModal = document.getElementById('guideModal');
-        if (guideModal && guideModal.classList.contains('open')) {
-          guideModal.classList.remove('open');
-          guideModal.setAttribute('aria-hidden', 'true');
-          if (typeof activeGuideId !== 'undefined') activeGuideId = null;
-        }
-        const wpModal = document.getElementById('wellPlanningModal');
-        if (wpModal && wpModal.classList.contains('open')) {
-          wpModal.classList.remove('open');
-          wpModal.setAttribute('aria-hidden', 'true');
-        }
-        const hydModal = document.getElementById('hydraulicsModal');
-        if (hydModal && hydModal.classList.contains('open')) {
-          hydModal.classList.remove('open');
-          hydModal.setAttribute('aria-hidden', 'true');
-        }
-
-        if (typeof activeTab !== 'undefined') {
-          activeTab = null;
-        }
-        if (typeof render === 'function') {
-          render();
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      window.addEventListener('DOMContentLoaded', ensureBackTrapEntry);
-      window.addEventListener('load', ensureBackTrapEntry);
-
-      window.addEventListener('popstate', function () {
-        returnToDesktopHomeScreen();
-        ensureBackTrapEntry();
-      });
     })();
   </script>
 </body>
