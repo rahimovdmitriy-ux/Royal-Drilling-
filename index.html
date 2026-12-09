@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#090d16" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Quantum oilfield" />
+<title>Quantum oilfield — Drilling & Hydraulics Calculator (API)</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<style>
+ :root {
+ --bg: #090d16;
+ --surface: #0f1624;
+ --card: #161f33;
+ --card-border: #2b3854;
+ --accent: #38bdf8;
+ --accent-2: #f59e0b;
+ --ok: #22c55e;
+ --text: #f8fafc;
+ --muted: #94a3b8;
+ --app-gradient: linear-gradient(155deg, #06080f 0%, #111827 52%, #1b2234 100%);
+ --surface-gradient: linear-gradient(160deg, rgba(26, 36, 58, 0.92) 0%, rgba(16, 23, 38, 0.94) 100%);
+ --grad-preview: linear-gradient(135deg, #090d16, #27324a);
+ }
+
+ * {
+ box-sizing: border-box;
+ -webkit-tap-highlight-color: transparent;
+ }
+
+ body {
+ margin: 0;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ min-height: 100vh;
+ transition: background 0.35s ease, color 0.25s ease;
+ }
+
+ body.q-soft-gradient {
+ background: var(--app-gradient, var(--bg)) !important;
+ background-attachment: fixed !important;
+ }
+
+ body.q-soft-gradient .quantum-splash-empty,
+ body.q-soft-gradient .quantum-splash-box {
+ background: transparent !important;
+ }
+
+ body.q-soft-gradient .formula-card,
+ body.q-soft-gradient .wp-section,
+ body.q-soft-gradient .drawer-panel,
+ body.q-soft-gradient .wp-sheet,
+ body.q-soft-gradient .guide-sheet {
+ background: var(--surface-gradient, var(--card));
+ }
+
+ body.q-light-theme header {
+ background: rgba(255, 255, 255, 0.86);
+ }
+
+ body.q-light-theme .q-wordmark-top {
+ color: var(--text);
+ }
+
+ body.q-light-theme .q-wordmark-tm {
+ color: var(--muted);
+ }
+
+ body.q-light-theme .result-box {
+ background: rgba(255, 255, 255, 0.65);
+ }
+
+ body.q-light-theme .wp-canvas-box {
+ background: #0b1324;
+ }
+
+ header {
+ position: sticky;
+ top: 0;
+ z-index: 30;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ padding: 12px 16px;
+ background: rgba(9, 13, 22, 0.88);
+ backdrop-filter: blur(12px);
+ border-bottom: 1px solid var(--card-border);
+ }
+
+ .header-left {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ min-width: 0;
+ }
+
+ .menu-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 38px;
+ height: 38px;
+ border-radius: 10px;
+ border: 1px solid var(--card-border);
+ background: var(--card);
+ color: var(--text);
+ font-size: 18px;
+ cursor: pointer;
+ flex-shrink: 0;
+ }
+
+ .brand {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ font-weight: 800;
+ font-size: 16px;
+ letter-spacing: 0.2px;
+ white-space: nowrap;
+ }
+
+ .brand img {
+ width: 28px;
+ height: 28px;
+ border-radius: 7px;
+ object-fit: cover;
+ }
+
+ .q-wordmark {
+ display: inline-flex;
+ align-items: baseline;
+ gap: 4px;
+ font-weight: 800;
+ }
+
+ .q-wordmark-top {
+ color: var(--text);
+ font-size: 15.5px;
+ letter-spacing: 0.2px;
+ }
+
+ .q-wordmark-tm {
+ color: var(--muted);
+ font-size: 10px;
+ font-weight: 700;
+ }
+
+ .header-right {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .lang-select {
+ background: var(--card);
+ color: var(--text);
+ border: 1px solid var(--card-border);
+ border-radius: 9px;
+ padding: 6px 9px;
+ font-size: 12.5px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+
+ .drawer-backdrop {
+ display: none;
+ position: fixed;
+ inset: 0;
+ z-index: 45;
+ background: rgba(0, 0, 0, 0.58);
+ backdrop-filter: blur(2px);
+ }
+
+ .drawer-backdrop.open {
+ display: block;
+ }
+
+ .drawer-panel {
+ position: fixed;
+ top: 0;
+ left: 0;
+ bottom: 0;
+ z-index: 50;
+ width: min(300px, 84vw);
+ background: var(--surface);
+ border-right: 1px solid var(--card-border);
+ padding: 18px 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ transform: translateX(-100%);
+ transition: transform 0.24s ease, background 0.3s ease;
+ overflow-y: auto;
+ }
+
+ .drawer-panel.open {
+ transform: translateX(0);
+ }
+
+ .drawer-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--card-border);
+ }
+
+ .drawer-close {
+ background: var(--card);
+ color: var(--text);
+ border: 1px solid var(--card-border);
+ border-radius: 8px;
+ width: 32px;
+ height: 32px;
+ font-size: 16px;
+ cursor: pointer;
+ }
+
+ .drawer-action-btn {
+ width: 100%;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 10px 12px;
+ border-radius: 10px;
+ border: 1px solid var(--card-border);
+ background: var(--card);
+ color: var(--text);
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ text-align: left;
+ }
+
+ .drawer-action-btn:hover {
+ border-color: var(--accent);
+ }
+
+ /* Маленькая кнопка смены мягкого градиента в боковой панели */
+ .q-theme-btn {
+ padding: 8px 11px;
+ font-size: 12.5px;
+ font-weight: 700;
+ border-color: var(--card-border);
+ background: var(--bg);
+ }
+
+ .q-theme-btn-left {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ min-width: 0;
+ }
+
+ .q-theme-swatch {
+ width: 14px;
+ height: 14px;
+ border-radius: 50%;
+ border: 1px solid rgba(148, 163, 184, 0.55);
+ background: var(--grad-preview, var(--accent));
+ flex-shrink: 0;
+ }
+
+ .q-theme-tag {
+ font-size: 11px;
+ color: var(--muted);
+ font-weight: 700;
+ }
+
+ .drawer-note {
+ margin-top: auto;
+ font-size: 11.5px;
+ color: var(--muted);
+ line-height: 1.45;
+ padding-top: 10px;
+ border-top: 1px solid var(--card-border);
+ }
+
+ main {
+ max-width: 1040px;
+ margin: 0 auto;
+ padding: 18px 14px 44px;
+ }
+
+ .quantum-splash-empty {
+ min-height: 62vh;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 28px 14px;
+ }
+
+ .quantum-splash-box {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ padding: 28px 24px;
+ border-radius: 20px;
+ border: 1px solid var(--card-border);
+ background: var(--surface);
+ max-width: 420px;
+ width: 100%;
+ text-align: center;
+ }
+
+ .quantum-orbit-hero {
+ position: relative;
+ width: 118px;
+ height: 118px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ }
+
+ .quantum-orbit-ring {
+ position: absolute;
+ inset: 0;
+ border-radius: 50%;
+ border: 1.5px dashed rgba(56, 189, 248, 0.45);
+ animation: qSpinSlow 16s linear infinite;
+ }
+
+ .quantum-orbit-core {
+ width: 72px;
+ height: 72px;
+ border-radius: 18px;
+ object-fit: cover;
+ border: 1px solid var(--card-border);
+ }
+
+ @keyframes qSpinSlow {
+ from { transform: rotate(0deg); }
+ to { transform: rotate(360deg); }
+ }
+
+ .quantum-splash-title {
+ font-size: 20px;
+ font-weight: 800;
+ letter-spacing: 0.2px;
+ }
+
+ .quantum-splash-sub {
+ font-size: 12.5px;
+ color: var(--muted);
+ }
+
+ .grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+ gap: 14px;
+ }
+
+ .formula-card {
+ background: var(--card);
+ border: 1px solid var(--card-border);
+ border-radius: 16px;
+ padding: 15px;
+ display: flex;
+ flex-direction: column;
+ gap: 11px;
+ }
+
+ .formula-title {
+ font-size: 15px;
+ font-weight: 800;
+ margin: 0;
+ }
+
+ .formula-eq {
+ font-size: 12px;
+ color: var(--accent);
+ background: rgba(56, 189, 248, 0.08);
+ border: 1px solid rgba(56, 189, 248, 0.22);
+ border-radius: 8px;
+ padding: 6px 9px;
+ font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+ }
+
+ .input-row {
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ }
+
+ .input-row label {
+ font-size: 12px;
+ color: var(--muted);
+ font-weight: 600;
+ }
+
+ .input-row input {
+ width: 100%;
+ padding: 9px 11px;
+ border-radius: 10px;
+ border: 1px solid var(--card-border);
+ background: rgba(9, 13, 22, 0.55);
+ color: var(--text);
+ font-size: 14px;
+ font-weight: 700;
+ }
+
+ body.q-light-theme .input-row input {
+ background: rgba(255, 255, 255, 0.85);
+ }
+
+ .result-box {
+ background: rgba(9, 13, 22, 0.45);
+ border: 1px solid var(--card-border);
+ border-radius: 11px;
+ padding: 10px 12px;
+ font-size: 13px;
+ line-height: 1.5;
+ }
+
+ .result-main {
+ font-size: 16px;
+ font-weight: 800;
+ color: var(--ok);
+ }
+
+ .wp-section, .wp-sheet, .guide-sheet {
+ background: var(--card);
+ border: 1px solid var(--card-border);
+ border-radius: 16px;
+ padding: 16px;
+ margin-bottom: 14px;
+ }
+
+ .wp-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+ gap: 10px;
+ margin-top: 10px;
+ }
+
+ .wp-canvas-box {
+ margin-top: 12px;
+ background: #090d16;
+ border: 1px solid var(--card-border);
+ border-radius: 12px;
+ padding: 10px;
+ overflow: hidden;
+ }
+
+ canvas {
+ width: 100%;
+ height: auto;
+ display: block;
+ }
+
+ .btn-primary {
+ background: var(--accent);
+ color: #06101c;
+ border: none;
+ border-radius: 10px;
+ padding: 9px 14px;
+ font-weight: 800;
+ font-size: 13px;
+ cursor: pointer;
+ }
+
+ .hidden {
+ display: none !important;
+ }
+</style>
+</head>
+<body>
+<header>
+ <div class="header-left">
+ <button type="button" class="menu-btn" id="openDrawerBtn" aria-label="Menu">☰</button>
+ <div class="brand" id="brandHomeBtn">
+ <img src="./icon-192.png" alt="Quantum oilfield" onerror="this.style.display='none'" />
+ <span class="q-wordmark">
+ <span class="q-wordmark-top">Quantum oilfield</span>
+ <span class="q-wordmark-tm">API</span>
+ </span>
+ </div>
+ </div>
+ <div class="header-right">
+ <select id="langSelect" class="lang-select" aria-label="Language">
+ <option value="ru">RU</option>
+ <option value="en">EN</option>
+ <option value="ar">AR</option>
+ </select>
+ </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer-panel" id="langDrawer" aria-label="Navigation Drawer">
+ <div class="drawer-head">
+ <strong id="drawerTitle">Quantum oilfield</strong>
+ <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Close">✕</button>
+ </div>
+
+ <button type="button" class="drawer-action-btn" data-tab="home">
+ <span id="navHomeLabel">Главная / Home</span>
+ <span>›</span>
+ </button>
+ <button type="button" class="drawer-action-btn" data-tab="calculators">
+ <span id="navCalcLabel">Калькуляторы API</span>
+ <span>›</span>
+ </button>
+ <button type="button" class="drawer-action-btn" data-tab="wellplan">
+ <span id="navWpLabel">Well Planning & Hydraulics</span>
+ <span>›</span>
+ </button>
+ <button type="button" class="drawer-action-btn" data-tab="guide">
+ <span id="navGuideLabel">Справка / Guide</span>
+ <span>›</span>
+ </button>
+
+ <button type="button" class="drawer-action-btn q-theme-btn" id="cycleThemeBtn" title="Тема / Color Theme">
+ <span class="q-theme-btn-left">
+ <span class="q-theme-swatch" id="themeSwatchDot"></span>
+ <span id="themeBtnLabel">Цвет: Чёрный</span>
+ </span>
+ <span class="q-theme-tag" id="themeBtnCounter">1/7</span>
+ </button>
+
+ <div class="drawer-note" id="drawerNote">
+ API units: ppg, psi, ft, bbl, gpm. Все расчёты выполняются локально в браузере.
+ </div>
+</aside>
+
+<main id="mainContent">
+ <section id="tab-home" class="quantum-splash-empty">
+ <div class="quantum-splash-box">
+ <div class="quantum-orbit-hero">
+ <div class="quantum-orbit-ring"></div>
+ <img src="./Icon.png" alt="Quantum Oilfield" class="quantum-orbit-core" onerror="this.src='./icon-192.png'" />
+ </div>
+ <div class="quantum-splash-title">Quantum oilfield</div>
+ <div class="quantum-splash-sub" id="splashSubtitle">Drilling \&amp; Hydraulics Field Calculator (API)</div>
+ <button type="button" class="btn-primary" id="startCalcBtn">Открыть калькуляторы</button>
+ </div>
+ </section>
+
+ <section id="tab-calculators" class="hidden">
+ <div class="grid">
+ <article class="formula-card">
+ <h3 class="formula-title">Hydrostatic Pressure</h3>
+ <div class="formula-eq">P_hyd = 0.052 × MW × TVD</div>
+ <div class="input-row">
+ <label for="hsp_mw">Mud Weight (ppg)</label>
+ <input id="hsp_mw" type="number" step="0.01" value="10.0" />
+ </div>
+ <div class="input-row">
+ <label for="hsp_tvd">TVD (ft)</label>
+ <input id="hsp_tvd" type="number" step="1" value="10000" />
+ </div>
+ <div class="result-box">
+ <div class="result-main" id="hsp_res">5200.00 psi</div>
+ </div>
+ </article>
+
+ <article class="formula-card">
+ <h3 class="formula-title">Kill Mud Weight (KMW)</h3>
+ <div class="formula-eq">KMW = MW + SIDPP / (0.052 × TVD)</div>
+ <div class="input-row">
+ <label for="kmw_mw">Original MW (ppg)</label>
+ <input id="kmw_mw" type="number" step="0.01" value="10.0" />
+ </div>
+ <div class="input-row">
+ <label for="kmw_sidpp">SIDPP (psi)</label>
+ <input id="kmw_sidpp" type="number" step="1" value="416" />
+ </div>
+ <div class="input-row">
+ <label for="kmw_tvd">TVD (ft)</label>
+ <input id="kmw_tvd" type="number" step="1" value="10000" />
+ </div>
+ <div class="result-box">
+ <div class="result-main" id="kmw_res">10.80 ppg</div>
+ </div>
+ </article>
+
+ <article class="formula-card">
+ <h3 class="formula-title">Annular Velocity (AV)</h3>
+ <div class="formula-eq">AV = (24.51 × Q) / (ID² − OD²)</div>
+ <div class="input-row">
+ <label for="av_q">Flow Rate (gpm)</label>
+ <input id="av_q" type="number" step="1" value="400" />
+ </div>
+ <div class="input-row">
+ <label for="av_id">Hole / Casing ID (in)</label>
+ <input id="av_id" type="number" step="0.01" value="8.5" />
+ </div>
+ <div class="input-row">
+ <label for="av_od">Pipe OD (in)</label>
+ <input id="av_od" type="number" step="0.01" value="5.0" />
+ </div>
+ <div class="result-box">
+ <div class="result-main" id="av_res">206.42 ft/min</div>
+ </div>
+ </article>
+
+ <article class="formula-card">
+ <h3 class="formula-title">Equivalent Circulating Density (ECD)</h3>
+ <div class="formula-eq">ECD = MW + ΔP_ann / (0.052 × TVD)</div>
+ <div class="input-row">
+ <label for="ecd_mw">Mud Weight (ppg)</label>
+ <input id="ecd_mw" type="number" step="0.01" value="10.0" />
+ </div>
+ <div class="input-row">
+ <label for="ecd_dp">Annular Pressure Loss (psi)</label>
+ <input id="ecd_dp" type="number" step="1" value="182" />
+ </div>
+ <div class="input-row">
+ <label for="ecd_tvd">TVD (ft)</label>
+ <input id="ecd_tvd" type="number" step="1" value="10000" />
+ </div>
+ <div class="result-box">
+ <div class="result-main" id="ecd_res">10.35 ppg</div>
+ </div>
+ </article>
+ </div>
+ </section>
+
+ <section id="tab-wellplan" class="hidden">
+ <div class="wp-section">
+ <h3 class="formula-title">Well Trajectory Profile</h3>
+ <div class="wp-grid">
+ <div class="input-row">
+ <label for="wp_kop">KOP (ft)</label>
+ <input id="wp_kop" type="number" step="10" value="2500" />
+ </div>
+ <div class="input-row">
+ <label for="wp_bur">Build Rate (°/100ft)</label>
+ <input id="wp_bur" type="number" step="0.1" value="2.5" />
+ </div>
+ <div class="input-row">
+ <label for="wp_inc">Target Inclination (°)</label>
+ <input id="wp_inc" type="number" step="1" value="60" />
+ </div>
+ <div class="input-row">
+ <label for="wp_hold">Tangent Hold (ft)</label>
+ <input id="wp_hold" type="number" step="10" value="2000" />
+ </div>
+ </div>
+ <div class="result-box" style="margin-top:12px;">
+ <div class="result-main" id="wp_summary">EOB MD: 4900 ft • Total MD: 6900 ft</div>
+ </div>
+ <div class="wp-canvas-box">
+ <canvas id="wellCanvas" width="820" height="300"></canvas>
+ </div>
+ </div>
+ </section>
+
+ <section id="tab-guide" class="hidden">
+ <div class="guide-sheet">
+ <h3 class="formula-title">Quantum oilfield — Field Guide</h3>
+ <p style="color:var(--muted);margin:8px 0 0;">
+ Калькулятор буровых и гидравлических параметров в промысловых единицах API. В боковом меню доступен переключатель мягких градиентных тем (Чёрный, Красный, Белый, Жёлтый, Синий, Розовый, Сиреневый).
+ </p>
+ </div>
+ </section>
+</main>
+
+<script>
+(function () {
+ const drawer = document.getElementById('langDrawer');
+ const backdrop = document.getElementById('drawerBackdrop');
+ const openBtn = document.getElementById('openDrawerBtn');
+ const closeBtn = document.getElementById('closeDrawerBtn');
+ const langSelect = document.getElementById('langSelect');
+
+ function setDrawerOpen(open) {
+ drawer.classList.toggle('open', open);
+ backdrop.classList.toggle('open', open);
+ }
+
+ openBtn?.addEventListener('click', () => setDrawerOpen(true));
+ closeBtn?.addEventListener('click', () => setDrawerOpen(false));
+ backdrop?.addEventListener('click', () => setDrawerOpen(false));
+
+ function showTab(tabName) {
+ \['home', 'calculators', 'wellplan', 'guide'\].forEach(name => {
+ const el = document.getElementById('tab-' + name);
+ if (el) el.classList.toggle('hidden', name !== tabName);
+ });
+ setDrawerOpen(false);
+ if (tabName === 'wellplan') drawWell();
+ }
+
+ document.querySelectorAll('\[data-tab\]').forEach(btn => {
+ btn.addEventListener('click', () => showTab(btn.getAttribute('data-tab')));
+ });
+ document.getElementById('brandHomeBtn')?.addEventListener('click', () => showTab('home'));
+ document.getElementById('startCalcBtn')?.addEventListener('click', () => showTab('calculators'));
+
+ function recalcAll() {
+ const hspMw = parseFloat(document.getElementById('hsp_mw')?.value) || 0;
+ const hspTvd = parseFloat(document.getElementById('hsp_tvd')?.value) || 0;
+ const hspEl = document.getElementById('hsp_res');
+ if (hspEl) hspEl.textContent = (0.052 * hspMw * hspTvd).toFixed(2) + ' psi';
+
+ const kmwMw = parseFloat(document.getElementById('kmw_mw')?.value) || 0;
+ const kmwSidpp = parseFloat(document.getElementById('kmw_sidpp')?.value) || 0;
+ const kmwTvd = parseFloat(document.getElementById('kmw_tvd')?.value) || 1;
+ const kmwEl = document.getElementById('kmw_res');
+ if (kmwEl) kmwEl.textContent = (kmwMw + kmwSidpp / (0.052 * kmwTvd)).toFixed(2) + ' ppg';
+
+ const avQ = parseFloat(document.getElementById('av_q')?.value) || 0;
+ const avId = parseFloat(document.getElementById('av_id')?.value) || 0;
+ const avOd = parseFloat(document.getElementById('av_od')?.value) || 0;
+ const denom = Math.max(0.0001, avId * avId - avOd * avOd);
+ const avEl = document.getElementById('av_res');
+ if (avEl) avEl.textContent = ((24.51 * avQ) / denom).toFixed(2) + ' ft/min';
+
+ const ecdMw = parseFloat(document.getElementById('ecd_mw')?.value) || 0;
+ const ecdDp = parseFloat(document.getElementById('ecd_dp')?.value) || 0;
+ const ecdTvd = parseFloat(document.getElementById('ecd_tvd')?.value) || 1;
+ const ecdEl = document.getElementById('ecd_res');
+ if (ecdEl) ecdEl.textContent = (ecdMw + ecdDp / (0.052 * ecdTvd)).toFixed(2) + ' ppg';
+
+ const kop = Math.max(0, parseFloat(document.getElementById('wp_kop')?.value) || 0);
+ const bur = Math.max(0.1, parseFloat(document.getElementById('wp_bur')?.value) || 2.5);
+ const inc = Math.max(0, Math.min(89, parseFloat(document.getElementById('wp_inc')?.value) || 0));
+ const hold = Math.max(0, parseFloat(document.getElementById('wp_hold')?.value) || 0);
+ const buildLen = (inc / bur) * 100;
+ const eobMd = kop + buildLen;
+ const totalMd = eobMd + hold;
+ const wpSum = document.getElementById('wp_summary');
+ if (wpSum) wpSum.textContent = \`EOB MD: ${eobMd.toFixed(0)} ft • Total MD: ${totalMd.toFixed(0)} ft\`;
+ if (!document.getElementById('tab-wellplan')?.classList.contains('hidden')) {
+ drawWell();
+ }
+ }
+
+ document.querySelectorAll('input').forEach(inp => {
+ inp.addEventListener('input', recalcAll);
+ });
+
+ function drawWell() {
+ const canvas = document.getElementById('wellCanvas');
+ if (!canvas) return;
+ const ctx = canvas.getContext('2d');
+ const w = canvas.width, h = canvas.height;
+ ctx.clearRect(0, 0, w, h);
+
+ ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+ ctx.lineWidth = 1;
+ for (let x = 40; x < w - 20; x += 70) {
+ ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h - 24); ctx.stroke();
+ }
+ for (let y = 20; y < h - 20; y += 50) {
+ ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w - 20, y); ctx.stroke();
+ }
+
+ const kop = Math.max(0, parseFloat(document.getElementById('wp_kop')?.value) || 2500);
+ const bur = Math.max(0.1, parseFloat(document.getElementById('wp_bur')?.value) || 2.5);
+ const inc = Math.max(0, Math.min(89, parseFloat(document.getElementById('wp_inc')?.value) || 60));
+ const hold = Math.max(0, parseFloat(document.getElementById('wp_hold')?.value) || 2000);
+ const buildLen = (inc / bur) * 100;
+ const rad = inc * Math.PI / 180;
+
+ const p0 = { x: 60, y: 30 };
+ const p1 = { x: 60, y: 30 + Math.min(110, kop * 0.025) };
+ const p2 = {
+ x: p1.x + Math.min(280, buildLen * 0.05 * Math.sin(rad)),
+ y: p1.y + Math.min(110, buildLen * 0.05 * Math.cos(rad))
+ };
+ const p3 = {
+ x: p2.x + Math.min(340, hold * 0.05 * Math.sin(rad)),
+ y: p2.y + Math.min(110, hold * 0.05 * Math.cos(rad))
+ };
+
+ ctx.strokeStyle = '#38bdf8';
+ ctx.lineWidth = 3;
+ ctx.beginPath();
+ ctx.moveTo(p0.x, p0.y);
+ ctx.lineTo(p1.x, p1.y);
+ ctx.quadraticCurveTo(p1.x, (p1.y + p2.y) * 0.5 + 8, p2.x, p2.y);
+ ctx.lineTo(p3.x, p3.y);
+ ctx.stroke();
+
+ ctx.fillStyle = '#f59e0b';
+ \[p1, p2, p3\].forEach(pt => {
+ ctx.beginPath();
+ ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+ ctx.fill();
+ });
+ }
+
+ let currentLang = localStorage.getItem('quantum_oilfield_lang') || 'ru';
+ if (langSelect) {
+ langSelect.value = currentLang;
+ langSelect.addEventListener('change', () => {
+ currentLang = langSelect.value;
+ localStorage.setItem('quantum_oilfield_lang', currentLang);
+ if (typeof window.__qApplyTheme === 'function') window.__qApplyTheme();
+ });
+ }
+
+ (function initSoftThemeSwitcher() {
+ const THEME_STORAGE_KEY = 'quantum_oilfield_theme_idx';
+ const THEMES = \[
+ {
+ id: 'black',
+ label: { ru: 'Чёрный', en: 'Black', ar: 'أسود' },
+ light: false,
+ bg: '#090d16',
+ surface: '#0f1624',
+ card: '#161f33',
+ cardBorder: '#2b3854',
+ accent: '#38bdf8',
+ accent2: '#f59e0b',
+ ok: '#22c55e',
+ text: '#f8fafc',
+ muted: '#94a3b8',
+ appGradient: 'linear-gradient(155deg, #06080f 0%, #111827 52%, #1b2234 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(26, 36, 58, 0.92) 0%, rgba(16, 23, 38, 0.94) 100%)',
+ swatch: 'linear-gradient(135deg, #090d16, #27324a)'
+ },
+ {
+ id: 'red',
+ label: { ru: 'Красный', en: 'Red', ar: 'أحمر' },
+ light: false,
+ bg: '#1b090d',
+ surface: '#260d13',
+ card: '#34121a',
+ cardBorder: '#5c202e',
+ accent: '#fb7185',
+ accent2: '#fbbf24',
+ ok: '#4ade80',
+ text: '#fff1f2',
+ muted: '#fda4af',
+ appGradient: 'linear-gradient(155deg, #16060a 0%, #2d0d16 52%, #421320 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(64, 18, 29, 0.9) 0%, rgba(38, 11, 18, 0.92) 100%)',
+ swatch: 'linear-gradient(135deg, #7f1d1d, #fb7185)'
+ },
+ {
+ id: 'white',
+ label: { ru: 'Белый', en: 'White', ar: 'أبيض' },
+ light: true,
+ bg: '#f8fafc',
+ surface: '#ffffff',
+ card: '#f1f5f9',
+ cardBorder: '#cbd5e1',
+ accent: '#0284c7',
+ accent2: '#d97706',
+ ok: '#15803d',
+ text: '#0f172a',
+ muted: '#475569',
+ appGradient: 'linear-gradient(155deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%)',
+ swatch: 'linear-gradient(135deg, #ffffff, #cbd5e1)'
+ },
+ {
+ id: 'yellow',
+ label: { ru: 'Жёлтый', en: 'Yellow', ar: 'أصفر' },
+ light: true,
+ bg: '#fefce8',
+ surface: '#fef9c3',
+ card: '#fef08a',
+ cardBorder: '#eab308',
+ accent: '#b45309',
+ accent2: '#0369a1',
+ ok: '#15803d',
+ text: '#1c1917',
+ muted: '#57534e',
+ appGradient: 'linear-gradient(155deg, #fffef5 0%, #fef9c3 55%, #fde68a 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(254, 249, 195, 0.94) 0%, rgba(253, 230, 138, 0.9) 100%)',
+ swatch: 'linear-gradient(135deg, #fef08a, #f59e0b)'
+ },
+ {
+ id: 'blue',
+ label: { ru: 'Синий', en: 'Blue', ar: 'أزرق' },
+ light: false,
+ bg: '#081426',
+ surface: '#0d1e38',
+ card: '#13294b',
+ cardBorder: '#24477a',
+ accent: '#60a5fa',
+ accent2: '#38bdf8',
+ ok: '#34d399',
+ text: '#eff6ff',
+ muted: '#93c5fd',
+ appGradient: 'linear-gradient(155deg, #061020 0%, #0f2547 52%, #183766 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(22, 47, 86, 0.9) 0%, rgba(13, 29, 56, 0.92) 100%)',
+ swatch: 'linear-gradient(135deg, #1d4ed8, #60a5fa)'
+ },
+ {
+ id: 'pink',
+ label: { ru: 'Розовый', en: 'Pink', ar: 'وردي' },
+ light: false,
+ bg: '#210917',
+ surface: '#2f0d21',
+ card: '#3e122c',
+ cardBorder: '#6b1f4c',
+ accent: '#f472b6',
+ accent2: '#fda4af',
+ ok: '#4ade80',
+ text: '#fdf2f8',
+ muted: '#f9a8d4',
+ appGradient: 'linear-gradient(155deg, #1a0612 0%, #360e26 52%, #4d1437 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(74, 21, 53, 0.9) 0%, rgba(44, 12, 31, 0.92) 100%)',
+ swatch: 'linear-gradient(135deg, #be185d, #f472b6)'
+ },
+ {
+ id: 'lilac',
+ label: { ru: 'Сиреневый', en: 'Lilac', ar: 'ليلكي' },
+ light: false,
+ bg: '#160c26',
+ surface: '#211238',
+ card: '#2d194b',
+ cardBorder: '#4c2b7d',
+ accent: '#c084fc',
+ accent2: '#e879f9',
+ ok: '#4ade80',
+ text: '#faf5ff',
+ muted: '#d8b4fe',
+ appGradient: 'linear-gradient(155deg, #11081f 0%, #261442 52%, #391e63 100%)',
+ surfaceGradient: 'linear-gradient(160deg, rgba(56, 30, 94, 0.9) 0%, rgba(33, 17, 56, 0.92) 100%)',
+ swatch: 'linear-gradient(135deg, #7e22ce, #c084fc)'
+ }
+ \];
+
+ let themeIdx = parseInt(localStorage.getItem(THEME_STORAGE_KEY) || '0', 10);
+ if (!Number.isFinite(themeIdx) || themeIdx < 0 || themeIdx >= THEMES.length) {
+ themeIdx = 0;
+ }
+
+ function applyTheme(idx) {
+ const th = THEMES\[idx\] || THEMES\[0\];
+ const root = document.documentElement;
+ root.style.setProperty('--bg', th.bg);
+ root.style.setProperty('--surface', th.surface);
+ root.style.setProperty('--card', th.card);
+ root.style.setProperty('--card-border', th.cardBorder);
+ root.style.setProperty('--accent', th.accent);
+ root.style.setProperty('--accent-2', th.accent2);
+ root.style.setProperty('--ok', th.ok);
+ root.style.setProperty('--text', th.text);
+ root.style.setProperty('--muted', th.muted);
+ root.style.setProperty('--app-gradient', th.appGradient);
+ root.style.setProperty('--surface-gradient', th.surfaceGradient);
+ root.style.setProperty('--grad-preview', th.swatch);
+
+ document.body.classList.add('q-soft-gradient');
+ document.body.classList.toggle('q-light-theme', Boolean(th.light));
+
+ const lang = THEMES\[idx\]?.label\[currentLang\] ? currentLang : 'ru';
+ const labelEl = document.getElementById('themeBtnLabel');
+ const counterEl = document.getElementById('themeBtnCounter');
+ const swatchEl = document.getElementById('themeSwatchDot');
+ if (labelEl) labelEl.textContent = \`${lang === 'en' ? 'Theme' : lang === 'ar' ? 'اللون' : 'Цвет'}: ${th.label\[lang\]}\`;
+ if (counterEl) counterEl.textContent = \`${idx + 1}/${THEMES.length}\`;
+ if (swatchEl) swatchEl.style.background = th.swatch;
+ }
+
+ window.__qApplyTheme = () => applyTheme(themeIdx);
+
+ const btn = document.getElementById('cycleThemeBtn');
+ if (btn) {
+ btn.addEventListener('click', () => {
+ themeIdx = (themeIdx + 1) % THEMES.length;
+ localStorage.setItem(THEME_STORAGE_KEY, String(themeIdx));
+ applyTheme(themeIdx);
+ });
+ }
+
+ applyTheme(themeIdx);
+ })();
+
+ recalcAll();
+})();
+</script>
+</body>
+</html>
